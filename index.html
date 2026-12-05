@@ -93,6 +93,11 @@ label.ac{display:block;font-size:14px;font-weight:600;color:var(--mute);margin-b
 .facts li::before{content:"";flex:none;width:6px;height:6px;border-radius:50%;background:var(--pri);margin-top:9px}
 .nav{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:14px}.nav button{padding:4px;font-size:14px}
 .acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.acts button{display:flex;gap:6px;align-items:center;justify-content:center;font-weight:600;font-size:14px}
+.acts button[data-a=img]{grid-column:1/-1}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+#imgDlg{border:0;border-radius:16px;padding:16px;max-width:min(92vw,480px);background:var(--card);color:var(--ink)}#imgDlg::backdrop{background:rgba(11,18,34,.6)}
+#imgDlg img{display:block;width:100%;max-height:62vh;object-fit:contain;border-radius:8px;background:#fff}#imgDlg p{font-size:14px;color:var(--mute);margin:10px 0}
+#imgDlg .row2{display:flex;gap:8px}#imgDlg .row2>*{flex:1;min-height:44px;display:flex;align-items:center;justify-content:center;font-weight:600;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);text-decoration:none;font-size:15px}
 .acts button[aria-pressed=true]{background:var(--pri);color:var(--on-pri);border-color:var(--pri)}
 </style>
 <section id="info" class="card" aria-live="polite"></section>
@@ -110,7 +115,7 @@ label.ac{display:block;font-size:14px;font-weight:600;color:var(--mute);margin-b
 <style>
 .modes{display:flex;gap:6px;overflow-x:auto;margin:16px 0 4px;padding-bottom:4px}
 .modes button{flex:none;min-height:40px;font-size:14px;font-weight:600;border-radius:99px;padding:4px 14px}
-.modes button[aria-pressed=true]{background:var(--pri);color:var(--on-pri);border-color:var(--pri)}
+.mhint{margin:0 2px;font-size:13px}.modes button[aria-pressed=true]{background:var(--pri);color:var(--on-pri);border-color:var(--pri)}
 .legend{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:14px;color:var(--mute);margin:8px 2px 8px}
 .legend span{display:inline-flex;gap:6px;align-items:center}.legend .mh{flex-basis:100%;display:block;color:var(--ink)}.legend i{width:16px;height:16px;border-radius:4px;display:inline-block}
 #cabin{background:var(--card);border:1px solid var(--line);border-radius:60px 60px 20px 20px;padding:28px 6px 14px;overflow-x:auto;box-shadow:var(--shadow)}
@@ -143,30 +148,49 @@ label.ac{display:block;font-size:14px;font-weight:600;color:var(--mute);margin-b
 }
 @media (max-width:360px){.seat{font-size:11px;min-width:23px}.aisle{flex-basis:14px}.row{gap:2px}}
 </style>
-<div class="modes" role="group" id="modes"></div>
+<div class="modes" role="group" id="modes" aria-describedby="modeHint"></div><p class="mut mhint" id="modeHint" data-t="modeHint">เลือกได้หลายข้อ ระบบรวมคะแนนให้</p>
 <details id="mapBox" data-k="map"><summary><div data-t="map">ผังที่นั่งทั้งลำ</div></summary>
 <div class="legend" id="legend"></div>
 <div id="cabin"></div></details>
 <details class="foot" id="footBox" data-k="foot"><summary><div data-t="note">หมายเหตุข้อมูล</div></summary><p id="foot"></p></details>
 <div id="toast" role="status" aria-live="polite"></div>
+<dialog id="imgDlg" aria-labelledby="imgT"><h2 id="imgT" class="sr" data-t="imgT">รูปที่นั่ง</h2><img alt=""><p data-t="imgTip">กดค้างที่รูปเพื่อบันทึก หรือส่งต่อใน LINE</p><div class="row2"><a id="imgSave" download data-t="imgSave">บันทึกรูป</a><button id="imgClose" data-t="close">ปิด</button></div></dialog>
 
 <script type="module">
 /* ---------- aircraft data ----------
    cab rows: [class, firstRow, lastRow, slots]; slots: seat letters, '|' aisle, '_' empty position.
-   wing/exits are row numbers. shortcut: layouts follow public seat maps (seatmaps.com, seatcompare, mainlymiles, Dec 2026);
-   wing rows are estimated from door/exit positions and staggered business seats are simplified. Replace with airline data when available. */
-const PITCH={J:1.2,W:.97,Y:.79};
+   wing/exits/lav are row numbers; lav = rows next to a lavatory block.
+   Rows, letters, exits and lavatories follow seatmap.app / seatcompare.ai row lists (checked Dec 2026); seat totals match the airline counts.
+   New types (Dec 2026): TG 777-300ER, SQ A380 upper deck, Thai Lion 737-800 from seatmap.app; AirAsia X A330-300 from seatcompare.ai
+   (row 7 A-C side inferred to reach 365 Y) with wing rows 20-33 from economytraveller.com. bas = bassinet rows (none listed for narrow-bodies).
+   shortcut: wing rows are still estimated from door/overwing-exit positions; SQ A380 rows 41/58-59/70-79 side blocks
+   are inferred to reach the published 342 Y seats. Replace with airline data when available. */
+const PITCH={F:1.9,J:1.2,W:.97,Y:.79};
+const Y3='ABC|DEF|HJK';
 const PLANES={
- 'ak-a320':{air:'AirAsia',name:'Airbus A320',seats:'180',r:1.98,span:16,sweep:7.5,wing:[9,18],exits:[12,14],skip:[13],cab:[['Y',1,31,'ABC|DEF']]},
- 'ak-a321n':{air:'AirAsia',name:'Airbus A321neo',seats:'236',r:1.98,span:16,sweep:7.5,wing:[15,25],exits:[19,20,30],skip:[13],cab:[['Y',1,40,'ABC|DEF'],['Y',41,41,'ABC|___']]},
- 'tg-a321n':{air:'Thai Airways',name:'Airbus A321neo',seats:'16J · 159Y',r:1.98,span:16,sweep:7.5,wing:[37,45],exits:[36],cab:[['J',11,11,'AB|JK'],['J',12,12,'B|J'],['J',14,14,'AB|JK'],['J',15,15,'B|J'],['J',16,16,'AB|JK'],['Y',31,56,'ABC|HJK'],['Y',57,57,'ABC|___']]},
- 'tg-789':{air:'Thai Airways',name:'Boeing 787-9',seats:'30J · 262Y',r:2.94,span:27,sweep:16,wing:[33,44],exits:[31,45],skip:[13],cab:[['J',11,18,'A|DG|K'],['Y',31,60,'ABC|DEF|HJK']]},
- 'tg-359':{air:'Thai Airways',name:'Airbus A350-900',seats:'32J · 289Y',r:2.98,span:29,sweep:17,wing:[33,44],exits:[31,45],skip:[13],cab:[['J',11,19,'A|DG|K'],['Y',31,62,'ABC|DEF|HJK']]},
- 'sq-7m8':{air:'Singapore Airlines',name:'Boeing 737-8 MAX',seats:'10J · 144Y',r:1.88,span:16,sweep:7.5,wing:[45,54],exits:[48,49],cab:[['J',11,11,'AB|JK'],['J',12,12,'B|J'],['J',14,14,'AB|JK'],['Y',41,64,'ABC|HJK']]},
- 'sq-388':{air:'Singapore Airlines',name:'Airbus A380 (ชั้นล่าง / main deck)',seats:'44W · 343Y',r:3.6,span:36,sweep:21,eng:2,wing:[46,68],exits:[41,61,70],cab:[['W',31,37,'AC|DEFG|HK'],['Y',41,79,'ABC|DEFG|HJK']]},
- 'tr-e2':{air:'Scoot',name:'Embraer E190-E2',seats:'112',r:1.5,span:15.3,sweep:6.5,wing:[8,15],exits:[11],cab:[['Y',1,28,'AC|DF']]},
- 'tr-789':{air:'Scoot',name:'Boeing 787-9',seats:'35 ScootPlus · 340Y',r:2.94,span:27,sweep:16,wing:[13,29],exits:[11,31],cab:[['W',1,5,'AC|DEF|HK'],['Y',6,45,'ABC|DEF|HJK']]},
- 'atr72':{air:'ทั่วไป / Generic',name:'ATR 72-600',seats:'72',r:1.45,span:12,sweep:.3,high:true,rearDoor:true,wing:[6,10],exits:[1],cab:[['Y',1,18,'AC|DF']]}
+ 'ak-a320':{bas:[],air:'AirAsia',name:'Airbus A320',seats:'180',r:1.98,span:16,sweep:7.5,wing:[9,18],exits:[12,14],lav:[1,31],skip:[13],cab:[['Y',1,31,'ABC|DEF']]},
+ 'ak-a321n':{bas:[],air:'AirAsia',name:'Airbus A321neo',seats:'236',r:1.98,span:16,sweep:7.5,wing:[26,35],exits:[19,20,30],lav:[1,41],skip:[13],cab:[['Y',1,28,'ABC|DEF'],['Y',29,29,'ABC|D_F'],['Y',30,40,'ABC|DEF'],['Y',41,41,'ABC|___']]},
+ 'tg-a321n':{bas:[],air:'Thai Airways',name:'Airbus A321neo',seats:'16J · 159Y',r:1.98,span:16,sweep:7.5,wing:[32,41],exits:[36],lav:[11,56],skip:[13],cab:[['J',11,11,'AC|HK'],['J',12,12,'_B|J_'],['J',14,14,'AC|HK'],['J',15,15,'_B|J_'],['J',16,16,'AC|HK'],['Y',31,56,'ABC|HJK'],['Y',57,57,'___|HJK']]},
+ 'tg-789':{bas:[11,31,49],air:'Thai Airways',name:'Boeing 787-9',seats:'30J · 268Y',r:2.94,span:27,sweep:16,wing:[33,44],exits:[31,48],lav:[11,31,49,62],skip:[13,47],cab:[['J',11,18,'A|EF|K'],['J',19,19,'A|__|K'],['Y',31,46,Y3],['Y',48,48,'ABC|___|HJK'],['Y',49,60,Y3],['Y',61,61,'_AC|DEG|HK_'],['Y',62,62,'___|DEF|___']]},
+ 'tg-359':{bas:[11,31,49],air:'Thai Airways',name:'Airbus A350-900',seats:'32J · 289Y',r:2.98,span:29,sweep:17,wing:[33,46],exits:[31,49],lav:[11,31,48,62],skip:[13],cab:[['J',11,11,'B|EF|J'],['J',12,12,'A|DG|K'],['J',14,14,'B|EF|J'],['J',15,15,'A|DG|K'],['J',16,16,'B|EF|J'],['J',17,17,'A|DG|K'],['J',18,18,'B|EF|J'],['J',19,19,'A|DG|K'],
+   ['Y',31,47,Y3],['Y',48,48,'ABC|___|HJK'],['Y',49,49,'_BC|DEF|HJ_'],['Y',50,62,Y3],['Y',63,63,'___|DEF|HJK']]},
+ 'sq-7m8':{bas:[],air:'Singapore Airlines',name:'Boeing 737-8 MAX',seats:'10J · 144Y',r:1.88,span:16,sweep:7.5,wing:[45,54],exits:[48,49],lav:[11,64],cab:[['J',11,11,'AC|HK'],['J',12,12,'_B|J_'],['J',14,14,'AC|HK'],['Y',41,64,'ABC|HJK']]},
+ 'sq-388':{bas:[33,45,69],air:'Singapore Airlines',name:'Airbus A380 (ชั้นล่าง / main deck)',seats:'44W · 342Y',r:3.6,span:36,sweep:21,eng:2,wing:[46,68],exits:[41,59,70],lav:[31,41,60,79],
+   cab:[['W',31,32,'AC|____|HK'],['W',33,36,'AC|DEFG|HK'],['W',37,37,'__|DEFG|__'],
+   ['Y',41,41,'_BC|____|HJ_'],['Y',42,57,'ABC|DEFG|HJK'],['Y',58,59,'ABC|____|HJK'],['Y',60,69,'ABC|DEFG|HJK'],['Y',70,70,'_BC|____|HJ_'],['Y',71,73,'ABC|____|HJK'],
+   ['Y',74,76,'ABC|DEFG|HJK'],['Y',77,77,'ABC|____|HJK'],['Y',78,78,'___|DEFG|___'],['Y',79,79,'_BC|____|HJ_']]},
+ 'sq-388u':{bas:[11,92],air:'Singapore Airlines',name:'Airbus A380 (ชั้นบน / upper deck)',seats:'6 Suites · 78J',r:3.6,span:36,sweep:21,eng:2,wing:[17,24],exits:[11,91],lav:[1,24,97],skip:[13],
+   cab:[['F',1,3,'A|__|F'],['J',11,24,'A|DF|K'],['J',91,91,'A|__|K'],['J',92,97,'A|DF|K']]},
+ 'tg-77w':{bas:[11,31,61],air:'Thai Airways',name:'Boeing 777-300ER',seats:'42J · 306Y',r:3.1,span:29.5,sweep:17,wing:[32,42],exits:[31,40,60],lav:[11,37,41,72],skip:[13,55,56,57,58,59],
+   cab:[['J',11,11,'B|EF|J'],['J',12,12,'A|DG|K'],['J',14,14,'B|EF|J'],['J',15,15,'A|DG|K'],['J',16,16,'B|EF|J'],['J',17,17,'A|DG|K'],['J',18,18,'_|EF|_'],['J',19,19,'A|DG|K'],['J',20,20,'B|EF|J'],['J',21,21,'A|DG|K'],['J',22,22,'B|EF|J'],
+   ['Y',31,37,Y3],['Y',38,39,'___|___|_JK'],['Y',40,40,'ABC|___|HJK'],['Y',41,53,Y3],['Y',54,54,'ABC|___|HJK'],['Y',60,60,'ABC|___|HJK'],['Y',61,70,Y3],['Y',71,72,'AB_|DEF|_JK']]},
+ 'xj-333':{bas:[7,34],air:'AirAsia X / Thai AirAsia X',name:'Airbus A330-300',seats:'12J · 365Y',r:2.82,span:27,sweep:15,wing:[20,33],exits:[16,35],lav:[1,15,33,51],skip:[2,4,5,6,13],
+   cab:[['J',1,3,'AC|DG|HK'],['Y',7,7,'___|DFG|HJK'],['Y',8,14,'ABC|DFG|HJK'],['Y',15,15,'___|___|HJK'],['Y',16,33,'ABC|DFG|HJK'],['Y',34,34,'___|DFG|___'],['Y',35,43,'ABC|DFG|HJK'],['Y',44,51,'_AC|DFG|HK_']]},
+ 'sl-738':{bas:[],air:'Thai Lion Air',name:'Boeing 737-800',seats:'189',r:1.88,span:17,sweep:7.5,wing:[15,23],exits:[17,18],lav:[1,34],skip:[13,14],cab:[['Y',1,1,'ABC|___'],['Y',2,34,'ABC|DEF']]},
+ 'tr-e2':{bas:[],air:'Scoot',name:'Embraer E190-E2',seats:'112',r:1.5,span:15.3,sweep:6.5,wing:[8,15],exits:[11],lav:[1,28],cab:[['Y',1,28,'AC|DF']]},
+ 'tr-789':{bas:[6,30],air:'Scoot',name:'Boeing 787-9',seats:'35 ScootPlus · 340Y',r:2.94,span:27,sweep:16,wing:[13,29],exits:[11,31],lav:[1,29,44],
+   cab:[['W',1,5,'AC|DEF|HK'],['Y',6,28,Y3],['Y',29,29,'ABC|___|___'],['Y',30,30,'___|DEF|___'],['Y',31,43,Y3],['Y',44,44,'_AC|DEF|HK_'],['Y',45,45,'___|DEF|___']]},
+ 'atr72':{bas:[],air:'ทั่วไป / Generic',name:'ATR 72-600',seats:'72',r:1.45,span:12,sweep:.3,high:true,rearDoor:true,wing:[6,10],exits:[1],lav:[18],cab:[['Y',1,18,'AC|DF']]}
 };
 function prep(p){
   if(p.rows)return p;
@@ -199,14 +223,15 @@ function seatFacts(p,n,c){
     last:!next,bulk:!prev||prev.cls!==R.cls,galley:!prev||!next||next.cls!==R.cls,door:p.rearDoor?1-f0:f0};
 }
 // 0 = poor, 1 = ok, 2 = good, per recommendation mode
+// several needs at once: average, but any 'poor' caps the seat at 'fair'
+function combo(s){if(!sel.length)return -1;const v=sel.map(m=>s[m]),a=v.reduce((x,y)=>x+y,0)/v.length;return Math.min(a>=1.5?2:a>=.75?1:0,v.includes(0)?1:2)}
 function scores(p,n,c){
   const f=seatFacts(p,n,c);
   const view=!f.window?0:p.high?(f.wing==='over'?1:2):(f.wing==='over'?0:f.wing==='edge'?1:2);
   let quiet=f.wing==='front'?2:f.wing==='behind'?0:1;if(f.galley)quiet=Math.max(0,quiet-1);
   const fast=f.door<.25?2:f.door<.6?1:0;
   const leg=f.cls!=='Y'?2:(f.beforeExit||f.last)?0:(f.exit||f.bulk)?2:1;
-  // shortcut: lavatories assumed at the first/last row of each cabin block (public maps vary); refine per aircraft if needed
-  const gx=p.rows.filter((r,j)=>!p.rows[j-1]||!p.rows[j+1]||p.rows[j-1].cls!==r.cls||p.rows[j+1].cls!==r.cls).map(r=>r.x);
+  const gx=p.lav.map(n=>p.byN.get(n).x);
   const d=Math.min(...gx.map(x=>Math.abs(x-f.x)));
   let lav=d<.9?1:d<=4.5?2:d<=9?1:0;if(!f.aisle)lav=Math.min(lav,f.window?1:0);
   const s=p.byN.get(n).slots,i=s.indexOf(c);let a=i,b=i;while(a>0&&s[a-1]!=='|')a--;while(b<s.length-1&&s[b+1]!=='|')b++;
@@ -214,20 +239,22 @@ function scores(p,n,c){
   let pair=bs===2?2:bs>2&&bs<5?1:0;if(f.galley)pair=Math.max(0,pair-1);
   const pts=(f.aisle?2:f.window?0:-1)+(f.door<.4?1:0)+(d<=9?1:0)+(f.wing==='over'||f.wing==='edge'?1:0)-(d<.9?1:0)-(f.last?1:0);
   const elder=f.exit?0:pts>=4?2:pts>=2?1:0;
-  return {view,quiet,fast,leg,lav,elder,pair};
+  // infants: never exit rows; bassinet rows best, otherwise close to a lavatory
+  const kid=f.exit||f.beforeExit?0:p.bas.includes(n)?2:d<=6&&!f.last?1:0;
+  return {view,quiet,fast,leg,lav,elder,pair,kid};
 }
 
 /* ---------- sun along a great-circle route ---------- */
 const D2R=Math.PI/180,clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
-// shortcut: fixed UTC offsets, no daylight-saving; add a tz database if European/US summer routes matter
-const AIRPORTS={BKK:['กรุงเทพฯ (สุวรรณภูมิ)','Bangkok BKK',13.69,100.75,7],DMK:['กรุงเทพฯ (ดอนเมือง)','Bangkok DMK',13.913,100.607,7],HKT:['ภูเก็ต','Phuket',8.113,98.317,7],CNX:['เชียงใหม่','Chiang Mai',18.767,98.963,7],KBV:['กระบี่','Krabi',8.099,98.986,7],USM:['สมุย','Koh Samui',9.548,100.062,7],HDY:['หาดใหญ่','Hat Yai',6.933,100.393,7],
-SIN:['สิงคโปร์','Singapore',1.364,103.991,8],KUL:['กัวลาลัมเปอร์','Kuala Lumpur',2.745,101.71,8],PEN:['ปีนัง','Penang',5.297,100.277,8],BKI:['โกตาคินาบาลู','Kota Kinabalu',5.937,116.051,8],CGK:['จาการ์ตา','Jakarta',-6.126,106.656,7],DPS:['บาหลี','Bali',-8.748,115.167,8],MNL:['มะนิลา','Manila',14.508,121.02,8],
-SGN:['โฮจิมินห์','Ho Chi Minh City',10.819,106.652,7],HAN:['ฮานอย','Hanoi',21.221,105.807,7],DAD:['ดานัง','Da Nang',16.044,108.199,7],PNH:['พนมเปญ','Phnom Penh',11.547,104.844,7],RGN:['ย่างกุ้ง','Yangon',16.907,96.133,6.5],
-HKG:['ฮ่องกง','Hong Kong',22.308,113.918,8],TPE:['ไทเป','Taipei',25.08,121.232,8],ICN:['โซล','Seoul',37.46,126.44,9],NRT:['โตเกียว (นาริตะ)','Tokyo NRT',35.772,140.393,9],HND:['โตเกียว (ฮาเนดะ)','Tokyo HND',35.549,139.78,9],KIX:['โอซากา','Osaka',34.427,135.244,9],FUK:['ฟุกุโอกะ','Fukuoka',33.586,130.451,9],PVG:['เซี่ยงไฮ้','Shanghai',31.144,121.808,8],PEK:['ปักกิ่ง','Beijing',40.08,116.585,8],CAN:['กว่างโจว','Guangzhou',23.392,113.299,8],
-DEL:['เดลี','Delhi',28.556,77.1,5.5],BOM:['มุมไบ','Mumbai',19.089,72.868,5.5],CMB:['โคลัมโบ','Colombo',7.18,79.884,5.5],MLE:['มาเล (มัลดีฟส์)','Male',4.192,73.529,5],DXB:['ดูไบ','Dubai',25.253,55.365,4],DOH:['โดฮา','Doha',25.273,51.608,3],IST:['อิสตันบูล','Istanbul',41.275,28.752,3],ATH:['เอเธนส์','Athens',37.936,23.947,2],
-LHR:['ลอนดอน','London',51.47,-.454,0],CDG:['ปารีส','Paris',49.01,2.548,1],FRA:['แฟรงก์เฟิร์ต','Frankfurt',50.037,8.562,1],ZRH:['ซูริก','Zurich',47.458,8.548,1],
-SYD:['ซิดนีย์','Sydney',-33.946,151.177,10],MEL:['เมลเบิร์น','Melbourne',-37.669,144.841,10],PER:['เพิร์ท','Perth',-31.94,115.967,8],BNE:['บริสเบน','Brisbane',-27.384,153.117,10],AKL:['โอ๊คแลนด์','Auckland',-37.008,174.792,12],
-SFO:['ซานฟรานซิสโก','San Francisco',37.619,-122.375,-8],LAX:['ลอสแอนเจลิส','Los Angeles',33.942,-118.408,-8],JFK:['นิวยอร์ก','New York',40.64,-73.779,-5]};
+// [th, en, lat, lon, IANA zone]; offsets come from Intl so daylight saving is handled
+const AIRPORTS={BKK:['กรุงเทพฯ (สุวรรณภูมิ)','Bangkok BKK',13.69,100.75,'Asia/Bangkok'],DMK:['กรุงเทพฯ (ดอนเมือง)','Bangkok DMK',13.913,100.607,'Asia/Bangkok'],HKT:['ภูเก็ต','Phuket',8.113,98.317,'Asia/Bangkok'],CNX:['เชียงใหม่','Chiang Mai',18.767,98.963,'Asia/Bangkok'],KBV:['กระบี่','Krabi',8.099,98.986,'Asia/Bangkok'],USM:['สมุย','Koh Samui',9.548,100.062,'Asia/Bangkok'],HDY:['หาดใหญ่','Hat Yai',6.933,100.393,'Asia/Bangkok'],
+SIN:['สิงคโปร์','Singapore',1.364,103.991,'Asia/Singapore'],KUL:['กัวลาลัมเปอร์','Kuala Lumpur',2.745,101.71,'Asia/Kuala_Lumpur'],PEN:['ปีนัง','Penang',5.297,100.277,'Asia/Kuala_Lumpur'],BKI:['โกตาคินาบาลู','Kota Kinabalu',5.937,116.051,'Asia/Kuching'],CGK:['จาการ์ตา','Jakarta',-6.126,106.656,'Asia/Jakarta'],DPS:['บาหลี','Bali',-8.748,115.167,'Asia/Makassar'],MNL:['มะนิลา','Manila',14.508,121.02,'Asia/Manila'],
+SGN:['โฮจิมินห์','Ho Chi Minh City',10.819,106.652,'Asia/Ho_Chi_Minh'],HAN:['ฮานอย','Hanoi',21.221,105.807,'Asia/Ho_Chi_Minh'],DAD:['ดานัง','Da Nang',16.044,108.199,'Asia/Ho_Chi_Minh'],PNH:['พนมเปญ','Phnom Penh',11.547,104.844,'Asia/Phnom_Penh'],RGN:['ย่างกุ้ง','Yangon',16.907,96.133,'Asia/Yangon'],
+HKG:['ฮ่องกง','Hong Kong',22.308,113.918,'Asia/Hong_Kong'],TPE:['ไทเป','Taipei',25.08,121.232,'Asia/Taipei'],ICN:['โซล','Seoul',37.46,126.44,'Asia/Seoul'],NRT:['โตเกียว (นาริตะ)','Tokyo NRT',35.772,140.393,'Asia/Tokyo'],HND:['โตเกียว (ฮาเนดะ)','Tokyo HND',35.549,139.78,'Asia/Tokyo'],KIX:['โอซากา','Osaka',34.427,135.244,'Asia/Tokyo'],FUK:['ฟุกุโอกะ','Fukuoka',33.586,130.451,'Asia/Tokyo'],PVG:['เซี่ยงไฮ้','Shanghai',31.144,121.808,'Asia/Shanghai'],PEK:['ปักกิ่ง','Beijing',40.08,116.585,'Asia/Shanghai'],CAN:['กว่างโจว','Guangzhou',23.392,113.299,'Asia/Shanghai'],
+DEL:['เดลี','Delhi',28.556,77.1,'Asia/Kolkata'],BOM:['มุมไบ','Mumbai',19.089,72.868,'Asia/Kolkata'],CMB:['โคลัมโบ','Colombo',7.18,79.884,'Asia/Colombo'],MLE:['มาเล (มัลดีฟส์)','Male',4.192,73.529,'Indian/Maldives'],DXB:['ดูไบ','Dubai',25.253,55.365,'Asia/Dubai'],DOH:['โดฮา','Doha',25.273,51.608,'Asia/Qatar'],IST:['อิสตันบูล','Istanbul',41.275,28.752,'Europe/Istanbul'],ATH:['เอเธนส์','Athens',37.936,23.947,'Europe/Athens'],
+LHR:['ลอนดอน','London',51.47,-.454,'Europe/London'],CDG:['ปารีส','Paris',49.01,2.548,'Europe/Paris'],FRA:['แฟรงก์เฟิร์ต','Frankfurt',50.037,8.562,'Europe/Berlin'],ZRH:['ซูริก','Zurich',47.458,8.548,'Europe/Zurich'],
+SYD:['ซิดนีย์','Sydney',-33.946,151.177,'Australia/Sydney'],MEL:['เมลเบิร์น','Melbourne',-37.669,144.841,'Australia/Melbourne'],PER:['เพิร์ท','Perth',-31.94,115.967,'Australia/Perth'],BNE:['บริสเบน','Brisbane',-27.384,153.117,'Australia/Brisbane'],AKL:['โอ๊คแลนด์','Auckland',-37.008,174.792,'Pacific/Auckland'],
+SFO:['ซานฟรานซิสโก','San Francisco',37.619,-122.375,'America/Los_Angeles'],LAX:['ลอสแอนเจลิส','Los Angeles',33.942,-118.408,'America/Los_Angeles'],JFK:['นิวยอร์ก','New York',40.64,-73.779,'America/New_York']};
 
 function sunPos(ms,lat,lon){
   const d=ms/864e5-10957.5,g=(357.529+.98560028*d)*D2R,q=280.459+.98564736*d;
@@ -262,7 +289,7 @@ function route(from,to,depMs){
 
 const T={
 th:{title:'นั่งตรงไหนดี',sub:'เลือกที่นั่ง ดูวิว เช็กแดด เช็กปีก',ac:'สายการบินและรุ่นเครื่องบิน',plan:'ผัง 2D',three:'3D',win:'วิว + แดด',row:'แถว',seat:'ที่นั่ง',viewL:'วิวจากที่นั่งนี้',
- cls:{J:'ชั้นธุรกิจ',W:'พรีเมียม / ScootPlus',Y:'ชั้นประหยัด'},
+ cls:{F:'สวีท / ชั้นหนึ่ง',J:'ชั้นธุรกิจ',W:'พรีเมียม / ScootPlus',Y:'ชั้นประหยัด'},
  window:'ริมหน้าต่าง',aisle:'ริมทางเดิน',middle:'ที่นั่งกลาง',left:'ฝั่งซ้าย',right:'ฝั่งขวา',center:'ช่วงกลางลำ',
  wf:{front:'ไม่ติดปีก · หน้าปีก',edge:'ติดขอบปีก',over:'ติดปีก',behind:'ไม่ติดปีก · หลังปีก'},
  vf:{front:'เห็นพื้นดินและขอบฟ้าชัด ปีกอยู่ด้านหลัง ต้องเหลียวไปดู',edge:'ปีกบังพื้นบางส่วน ยังมองเลยปีกลงไปได้',over:'ปีกบังวิวด้านล่างเกือบหมด เห็นท้องฟ้า ขอบฟ้า และแผ่นปีกขยับตอนขึ้นลง',behind:'เห็นปีกและเครื่องยนต์อยู่ด้านหน้า พื้นดินยังเห็นได้ ท้ายลำอาจมีไอร้อนเครื่องยนต์ทำให้ภาพพร่า'},
@@ -274,10 +301,10 @@ th:{title:'นั่งตรงไหนดี',sub:'เลือกที่�
  bulk:'แถวแรกของห้องโดยสาร: ที่วางขาโล่ง แต่ไม่มีที่ใต้เบาะหน้า และจอ/ถาดอาจอยู่ในที่วางแขน',premium:'ที่นั่งชั้นพิเศษ: กว้างและเอนได้มากกว่า',
  aisleP:'ลุกเดินสะดวก แต่อาจโดนรถเข็นชน',midP:'ที่แคบสุด ต้องแบ่งที่วางแขน',winP:'พิงผนังนอนได้ แต่ลุกออกลำบาก',
  prev:'แถวหน้า',next:'แถวหลัง',pl:'ซ้ายสุด',pr:'ขวาสุด',front:'หัวเครื่อง',back:'ท้ายเครื่อง',exitM:'ทางออกฉุกเฉิน',
- pin:'ปักหมุดเทียบ',pinned:'ปักหมุดแล้ว',share:'แชร์ที่นั่งนี้',copied:'คัดลอกลิงก์แล้ว',framed:'ลิงก์ของหน้านี้ชี้มาที่นั่งนี้แล้ว ใช้ปุ่มแชร์ของหน้าเพื่อคัดลอกลิงก์',
- cmpT:'เทียบที่นั่ง',more:'วิวและข้อดีข้อเสีย',items:'ข้อ',note:'หมายเหตุข้อมูล',map:'ผังที่นั่งทั้งลำ',cmpRows:['รุ่น','ชั้น / ตำแหน่ง','ปีก','วิว','ความเงียบ','ลงเครื่องเร็ว','ที่วางขา'],lv:['น้อย','ปานกลาง','ดี'],rm:'เอาออก',cmpFull:'เทียบได้สูงสุด 3 ที่ เอาที่เก่าสุดออกแล้ว',
- modes:['ปกติ','วิวสวย','เงียบ','ลงเร็ว','ที่วางขา','ใกล้ห้องน้ำ','ผู้สูงอายุ','คู่รัก'],
- mh:['','ริมหน้าต่างที่ปีกไม่บัง','ห่างเครื่องยนต์ ไม่ติดครัว/ห้องน้ำ','ใกล้ประตูหลัก ออกเร็ว','แถวทางออกฉุกเฉินหรือแถวแรกของห้องโดยสาร','ริมทางเดิน ห่างห้องน้ำราว 2–5 แถว: เดินสั้น แต่ไม่โดนคิวและเสียงติดตัว','ริมทางเดิน ใกล้ประตูและห้องน้ำ ช่วงปีกสะเทือนน้อย และไม่ใช่แถวทางออกฉุกเฉิน (ผู้สูงอายุนั่งไม่ได้)','คู่ที่นั่งติดกัน 2 ที่ในบล็อกเดียว ไม่มีคนแปลกหน้าคั่น (เครื่อง 3-3 ต้องจองอีกที่ในแถวเดียวกัน)'],fit:'เหมาะกับ',fitNone:'ไม่เด่นด้านใด',lgRec:['แนะนำ','ปานกลาง','จาง = ไม่แนะนำ'],
+ pin:'ปักหมุดเทียบ',pinned:'ปักหมุดแล้ว',share:'แชร์ลิงก์',img:'แชร์เป็นรูป (LINE ฯลฯ)',imgT:'รูปที่นั่ง',imgTip:'กดค้างที่รูปเพื่อบันทึก หรือส่งต่อใน LINE',imgSave:'บันทึกรูป',close:'ปิด',imgBy:'นั่งตรงไหนดี · ดูที่นั่งเครื่องบิน',copied:'คัดลอกลิงก์แล้ว',framed:'ลิงก์ของหน้านี้ชี้มาที่นั่งนี้แล้ว ใช้ปุ่มแชร์ของหน้าเพื่อคัดลอกลิงก์',
+ cmpT:'เทียบที่นั่ง',more:'วิวและข้อดีข้อเสีย',items:'ข้อ',note:'หมายเหตุข้อมูล',map:'ผังที่นั่งทั้งลำ',cmpRows:['รุ่น','ชั้น / ตำแหน่ง','ปีก','วิว','ความเงียบ','ลงเครื่องเร็ว','ที่วางขา','มีลูกเล็ก'],lv:['น้อย','ปานกลาง','ดี'],rm:'เอาออก',cmpFull:'เทียบได้สูงสุด 3 ที่ เอาที่เก่าสุดออกแล้ว',
+ modes:['ล้าง','วิวสวย','เงียบ','ลงเร็ว','ที่วางขา','ใกล้ห้องน้ำ','ผู้สูงอายุ','คู่รัก','มีลูกเล็ก'],modeHint:'เลือกได้หลายข้อ ระบบรวมคะแนนให้',
+ mh:['','ริมหน้าต่างที่ปีกไม่บัง','ห่างเครื่องยนต์ ไม่ติดครัว/ห้องน้ำ','ใกล้ประตูหลัก ออกเร็ว','แถวทางออกฉุกเฉินหรือแถวแรกของห้องโดยสาร','ริมทางเดิน ห่างห้องน้ำราว 2–5 แถว: เดินสั้น แต่ไม่โดนคิวและเสียงติดตัว','ริมทางเดิน ใกล้ประตูและห้องน้ำ ช่วงปีกสะเทือนน้อย และไม่ใช่แถวทางออกฉุกเฉิน (ผู้สูงอายุนั่งไม่ได้)','คู่ที่นั่งติดกัน 2 ที่ในบล็อกเดียว ไม่มีคนแปลกหน้าคั่น (เครื่อง 3-3 ต้องจองอีกที่ในแถวเดียวกัน)','แถวที่ติดตั้งเปลเด็กทารกได้ หรือใกล้ห้องน้ำ ไม่ใช่แถวทางออกฉุกเฉิน (ผู้ใหญ่ที่อุ้มเด็กนั่งไม่ได้) เครื่องลำตัวแคบส่วนใหญ่ไม่มีเปล ต้องขอเปลกับสายการบินล่วงหน้า'],fit:'เหมาะกับ',fitNone:'ไม่เด่นด้านใด',lgRec:['แนะนำ','ปานกลาง','จาง = ไม่แนะนำ'],
  lg:['ที่นั่งที่เลือก','แถวตรงปีก','ริมหน้าต่าง','ทางออกฉุกเฉิน'],cams:['ภาพรวม','มุมบน','ด้านข้าง'],load:'กำลังโหลด 3D…',fail:'อุปกรณ์นี้แสดง 3D ไม่ได้ ใช้ผัง 2D แทนได้',
  h3:'ลากเพื่อหมุน กด ＋/－ เพื่อซูม แตะที่นั่งในโมเดลแล้วกล้องจะบินเข้าไปหา',hw:'ลากเพื่อหันมอง กด ＋/－ เพื่อซูม · ภาพจำลอง ไม่ใช่ภาพถ่ายจริง',hwn:'จำลองวิวจากหน้าต่างที่ใกล้ที่สุดในแถวนี้ · ',
  sunT:'แดดและพระอาทิตย์ระหว่างบิน',from:'จาก',to:'ไป',date:'วันที่',time:'เวลาออก (เวลาท้องถิ่นต้นทาง)',
@@ -289,9 +316,9 @@ th:{title:'นั่งตรงไหนดี',sub:'เลือกที่�
  at:(clk,el)=>`ประมาณ ${clk} (บินไปแล้ว ${el})`,want:(s,l)=>`อยากเห็น นั่ง${s} (${l})`,
  mine:(seat,side,pct)=>`ที่นั่ง ${seat} อยู่${side}: แดดส่องด้านนี้ประมาณ ${pct}% ของช่วงกลางวัน`,mineC:seat=>`ที่นั่ง ${seat} ไม่ติดหน้าต่าง แดดแทบไม่โดน`,
  slide:'เลื่อนดูช่วงเวลาบิน (3D และวิวเปลี่ยนตาม)',el:'ผ่านไป',
- foot:'ผังอ้างอิงผังที่นั่งสาธารณะ (ธ.ค. 2026) แต่ตำแหน่งปีกเป็นค่าประมาณจากตำแหน่งประตู ที่นั่งชั้นธุรกิจแบบสลับแถวแสดงแบบย่อ และสายการบินอาจเปลี่ยนเครื่องหรือผังได้ โปรดเช็กผังในหน้าจองอีกครั้ง การคำนวณแดดใช้เส้นทางวงกลมใหญ่และไม่รวมเวลาออมแสง'},
+ foot:'แถว ตัวอักษรที่นั่ง ทางออก และห้องน้ำ ตรวจกับผังสาธารณะแล้ว (ธ.ค. 2026) จำนวนที่นั่งตรงกับที่สายการบินประกาศ แต่ตำแหน่งปีกยังเป็นค่าประมาณจากประตูและทางออกเหนือปีก ที่นั่งด้านข้างบางแถวของ A380 เป็นการอนุมาน และสายการบินอาจเปลี่ยนเครื่องหรือผังได้ โปรดเช็กผังในหน้าจองอีกครั้ง การคำนวณแดดใช้เส้นทางวงกลมใหญ่และไม่รวมเวลาออมแสง'},
 en:{title:'Seat View',sub:'Pick a seat, check the view, sun and wing',ac:'Airline and aircraft',plan:'2D map',three:'3D',win:'View + sun',row:'Row',seat:'Seat',viewL:'View from this seat',
- cls:{J:'Business',W:'Premium / ScootPlus',Y:'Economy'},
+ cls:{F:'Suites / First',J:'Business',W:'Premium / ScootPlus',Y:'Economy'},
  window:'Window',aisle:'Aisle',middle:'Middle',left:'Left side',right:'Right side',center:'Centre block',
  wf:{front:'Clear of wing · ahead',edge:'Wing edge',over:'Over the wing',behind:'Clear of wing · behind'},
  vf:{front:'Clear view of ground and horizon; the wing is behind you.',edge:'The wing hides part of the ground; you can still see past it.',over:'The wing hides most of the view below. Sky, horizon and moving flaps.',behind:'Wing and engine ahead of you, ground still visible. Far aft, engine exhaust may blur the view.'},
@@ -303,10 +330,10 @@ en:{title:'Seat View',sub:'Pick a seat, check the view, sun and wing',ac:'Airlin
  bulk:'First row of the cabin: open legroom, but no under-seat storage and the screen/tray may be in the armrest.',premium:'Premium cabin: wider seat, more recline.',
  aisleP:'Easy to get up; carts may bump you.',midP:'Tightest seat; shared armrests.',winP:'Lean on the wall; harder to get out.',
  prev:'Forward',next:'Aft',pl:'Far left',pr:'Far right',front:'Nose',back:'Tail',exitM:'Emergency exit',
- pin:'Pin to compare',pinned:'Pinned',share:'Share this seat',copied:'Link copied',framed:'This page\'s link now points to this seat; use the page\'s Share button to copy it.',
- cmpT:'Compare seats',more:'View, pros and cons',items:'notes',note:'About the data',map:'Full cabin map',cmpRows:['Aircraft','Cabin / position','Wing','View','Quiet','Quick off','Legroom'],lv:['Low','Fair','Good'],rm:'Remove',cmpFull:'Up to 3 seats; the oldest was removed.',
- modes:['Normal','Best view','Quiet','Quick off','Legroom','Near lavatory','Seniors','Couples'],
- mh:['','Window seats the wing does not block','Away from engines, galleys and lavatories','Near the main door','Exit rows or first row of a cabin','Aisle, about 2–5 rows from a lavatory: short walk, no queue or flush noise','Aisle, near the door and lavatory, smoother over the wing, never an exit row (not allowed for seniors)','Two seats side by side in one block, no stranger between (3-3 jets need a second seat in the row)'],fit:'Good for',fitNone:'No standout',lgRec:['Recommended','Fair','Faded = not recommended'],
+ pin:'Pin to compare',pinned:'Pinned',share:'Share link',img:'Share as image (LINE etc.)',imgT:'Seat image',imgTip:'Long-press the image to save it or forward it in LINE.',imgSave:'Save image',close:'Close',imgBy:'Seat View · airplane seat guide',copied:'Link copied',framed:'This page\'s link now points to this seat; use the page\'s Share button to copy it.',
+ cmpT:'Compare seats',more:'View, pros and cons',items:'notes',note:'About the data',map:'Full cabin map',cmpRows:['Aircraft','Cabin / position','Wing','View','Quiet','Quick off','Legroom','Infant'],lv:['Low','Fair','Good'],rm:'Remove',cmpFull:'Up to 3 seats; the oldest was removed.',
+ modes:['Clear','Best view','Quiet','Quick off','Legroom','Near lavatory','Seniors','Couples','Infant'],modeHint:'Pick several; scores are combined',
+ mh:['','Window seats the wing does not block','Away from engines, galleys and lavatories','Near the main door','Exit rows or first row of a cabin','Aisle, about 2–5 rows from a lavatory: short walk, no queue or flush noise','Aisle, near the door and lavatory, smoother over the wing, never an exit row (not allowed for seniors)','Two seats side by side in one block, no stranger between (3-3 jets need a second seat in the row)','Bassinet rows or near a lavatory, never an exit row (lap infants are not allowed there). Most narrow-body jets have no bassinet; request one from the airline in advance'],fit:'Good for',fitNone:'No standout',lgRec:['Recommended','Fair','Faded = not recommended'],
  lg:['Selected','Wing rows','Window','Exit row'],cams:['Overview','Top','Side'],load:'Loading 3D…',fail:'3D is not available on this device; use the 2D map.',
  h3:'Drag to rotate, ＋/－ to zoom, tap a seat in the model and the camera flies to it.',hw:'Drag to look around, ＋/－ to zoom. Simulation, not a photo.',hwn:'View from the nearest window in this row. ',
  sunT:'Sun during the flight',from:'From',to:'To',date:'Date',time:'Departure (origin local time)',
@@ -318,37 +345,42 @@ en:{title:'Seat View',sub:'Pick a seat, check the view, sun and wing',ac:'Airlin
  at:(clk,el)=>`around ${clk} (${el} into the flight)`,want:(s,l)=>`To see it, sit ${s} (${l})`,
  mine:(seat,side,pct)=>`Seat ${seat} is on the ${side}: sun on this side about ${pct}% of daylight`,mineC:seat=>`Seat ${seat} has no window: hardly any sun.`,
  slide:'Slide through the flight (3D and view follow)',el:'elapsed',
- foot:'Layouts follow public seat maps (Dec 2026); wing rows are estimated from door positions, staggered business seats are simplified, and airlines may swap aircraft or layouts. Check the seat map when booking. Sun uses a great-circle path and ignores daylight saving.'}};
+ foot:'Rows, seat letters, exits and lavatories are checked against public seat maps (Dec 2026) and seat totals match the airlines; wing rows are still estimated from doors and overwing exits, some A380 side-block rows are inferred, and airlines may swap aircraft or layouts. Check the seat map when booking. Sun uses a great-circle path and ignores daylight saving.'}};
 
 // self-check: open with #test
 function selfCheck(){
-  for(const [k,p] of Object.entries(PLANES)){console.assert(p.wx[0]<p.wx[1]&&p.exits.every(e=>p.byN.has(e)),k)}
+  const SEATS={'sq-388u':84,'tg-77w':348,'xj-333':377,'sl-738':189,'ak-a320':180,'ak-a321n':236,'tg-a321n':175,'tg-789':298,'tg-359':321,'sq-7m8':154,'sq-388':386,'tr-e2':112,'tr-789':375,'atr72':72};
+  for(const [k,p] of Object.entries(PLANES)){console.assert(p.wx[0]<p.wx[1]&&[...p.exits,...p.lav,...p.bas].every(e=>p.byN.has(e)),k);
+    const n=p.rows.reduce((a,r)=>a+r.slots.filter(c=>c!=='|'&&c!=='_').length,0);console.assert(n===SEATS[k],k+' seats '+n)}
   const a=PLANES['ak-a320'],f=(r,c)=>seatFacts(a,r,c);
   console.assert(!a.byN.has(13)&&a.rows.length*6===180,'a320 count');
   console.assert(f(1,'A').window&&f(1,'A').side==='left'&&f(1,'F').side==='right'&&f(1,'C').aisle&&!f(1,'B').aisle&&!f(1,'B').window);
   console.assert(f(5,'A').wing==='front'&&f(14,'A').wing==='over'&&f(25,'A').wing==='behind','wing');
-  const t=PLANES['tg-a321n'];console.assert(!seatFacts(t,57,'C').window&&seatFacts(t,57,'A').window&&seatFacts(t,12,'J').window&&seatFacts(t,12,'B').side==='left','slots');
+  const t=PLANES['tg-a321n'];console.assert(!t.byN.get(57).slots.includes('A')&&seatFacts(t,57,'K').window&&!seatFacts(t,57,'H').window&&seatFacts(t,12,'J').window&&seatFacts(t,12,'B').side==='left','slots');
   const w=seatFacts(PLANES['tg-789'],40,'E');console.assert(w.side==='center'&&!w.window);
   const sa=(r,c)=>scores(a,r,c);
   console.assert(sa(12,'C').elder===0&&sa(12,'A').pair===1&&sa(5,'B').lav===0&&sa(5,'B').pair===1,'a320 persona');
-  const w2=PLANES['tg-789'];console.assert(scores(w2,12,'D').pair===2&&scores(w2,12,'A').pair===0&&scores(w2,40,'E').pair===1,'787 pairs');
+  const w2=PLANES['tg-789'];console.assert(scores(w2,12,'E').pair===2&&scores(w2,12,'A').pair===0&&scores(w2,40,'E').pair===1,'787 pairs');
   for(const [k,p] of Object.entries(PLANES))for(const r of p.rows)for(const c of r.slots)if(c!=='|'&&c!=='_')console.assert(Object.values(scores(p,r.n,c)).every(v=>v>=0&&v<=2),k+r.n+c);
   console.assert(sunPos(Date.UTC(2026,2,20,12,7),0,0).el>85,'noon sun');
   const bk=sunPos(Date.UTC(2026,5,20,23,30),13.69,100.75);console.assert(bk.az>55&&bk.az<75&&bk.el>-3&&bk.el<8,'bkk sunrise az');
+  console.assert(tzOff('Europe/London',Date.UTC(2026,6,1))===1&&tzOff('Europe/London',Date.UTC(2026,0,1))===0&&tzOff('Asia/Bangkok',Date.UTC(2026,6,1))===7,'tz');
+  console.assert(zoned(2026,7,1,10,0,'Europe/London')===Date.UTC(2026,6,1,9)&&clk(Date.UTC(2026,6,1,9),'Europe/London')==='10:00','zoned');
   const r=route('BKK','SIN',Date.UTC(2026,11,5,1));console.assert(r.km>1350&&r.km<1500&&r.S[0].hdg>150&&r.S[0].hdg<180,'route');
 }
 
 const TEST=location.hash==='#test';
 const $=s=>document.querySelector(s),$$=s=>document.querySelectorAll(s);
 const ICON={ok:'<path d="M20 6 9 17l-5-5"/>',warn:'<path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/>',
+ img:'<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/>',
  pin:'<path d="M12 17v5M9 10.8V4h6v6.8l3 3.2H6z"/>',share:'<path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8M16 6l-4-4-4 4M12 2v13"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'};
 const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
-const MODES=['none','view','quiet','fast','leg','lav','elder','pair'];
-let lang='th',key='ak-a320',row=14,col='A',tab='plan',mode='none',pins=[];
+const MODES=['none','view','quiet','fast','leg','lav','elder','pair','kid'];
+let lang='th',key='ak-a320',row=14,col='A',tab='plan',sel=[],pins=[];
 let sunCfg={from:'BKK',to:'SIN',time:'17:00',date:new Date().toISOString().slice(0,10)},R=null,tl=.5;
 const store=(k,v)=>{try{localStorage[k]=JSON.stringify(v)}catch(e){}},load=k=>{try{return JSON.parse(localStorage[k]||'null')}catch(e){return null}};
 {const s=load('seat');if(s&&PLANES[s.key]&&PLANES[s.key].byN.has(s.row)){key=s.key;row=s.row;col=s.col;lang=T[s.lang]?s.lang:'th'}
- pins=(load('pins')||[]).filter(q=>PLANES[q.k]&&PLANES[q.k].byN.has(q.r));const c=load('sun');if(c&&AIRPORTS[c.from]&&AIRPORTS[c.to])sunCfg={...sunCfg,from:c.from,to:c.to,time:c.time||sunCfg.time}}
+ sel=(load('sel')||[]).filter(m=>MODES.includes(m)&&m!=='none');pins=(load('pins')||[]).filter(q=>PLANES[q.k]&&PLANES[q.k].byN.has(q.r));const c=load('sun');if(c&&AIRPORTS[c.from]&&AIRPORTS[c.to])sunCfg={...sunCfg,from:c.from,to:c.to,time:c.time||sunCfg.time}}
 const P=()=>PLANES[key];
 const OPEN=Object.assign({info:innerWidth>400,sun:innerWidth>400,cmp:true,foot:false,map:true},load('open')||{});
 const isOpen=k=>!!OPEN[k];
@@ -370,7 +402,7 @@ function info(){
   if(f.door<.2)n.push(t.fast);else if(f.door>.65)n.push(t.slow);
   if(f.exit)n.push(t.exit);if(f.bulk&&!f.exit&&f.cls==='Y')n.push(t.bulk);
   if(f.last||f.beforeExit)n.push(t.recline);if(f.galley)n.push(t.toilet);
-  const sc=Object.values(scores(p,row,col)),fit=MODES.slice(1).map((m,j)=>sc[j]===2?t.modes[j+1]:'').filter(Boolean).join(' · ')||t.fitNone;
+  const sc=scores(p,row,col),fit=MODES.slice(1).filter(m=>sc[m]===2).map(m=>t.modes[MODES.indexOf(m)]).join(' · ')||t.fitNone;
   const v=nearWing?'warn':'ok',pinned=pins.some(q=>q.k===key&&q.r===row&&q.c===col);
   $('#info').innerHTML=`<div class="ih"><div class="code" aria-label="${t.seat} ${row}${col}">${row}${col}</div><div>
   <span class="verdict ${v}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[v]}</svg>${t.wf[f.wing]}</span>
@@ -378,13 +410,13 @@ function info(){
   <details class="more" data-k="info"${isOpen('info')?' open':''}><summary><div>${t.more}<small>${n.length} ${t.items}</small></div></summary>
   <p class="view"><b>${t.viewL}</b>${view}</p><ul class="facts">${n.map(x=>`<li>${x}</li>`).join('')}</ul></details>
   <div class="nav"><button data-d="-1">↑ ${t.prev}</button><button data-d="1">↓ ${t.next}</button><button data-s="l">← ${t.pl}</button><button data-s="r">${t.pr} →</button></div>
-  <div class="acts"><button data-a="pin" aria-pressed="${pinned}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON.pin}</svg>${pinned?t.pinned:t.pin}</button><button data-a="share"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON.share}</svg>${t.share}</button></div>`;
+  <div class="acts"><button data-a="pin" aria-pressed="${pinned}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON.pin}</svg>${pinned?t.pinned:t.pin}</button><button data-a="share"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON.share}</svg>${t.share}</button><button data-a="img"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON.img}</svg>${t.img}</button></div>`;
   $('#hint').textContent=tab==='3d'?t.h3:tab==='win'?(f.window?'':t.hwn)+t.hw:'';
   sunMine();
 }
 
 function cabin(){
-  const p=P(),t=T[lang],mi=MODES.indexOf(mode);let h=`<div class="mark">${t.front}</div>`,pc;
+  const p=P(),t=T[lang];let h=`<div class="mark">${t.front}</div>`,pc;
   for(const Rw of p.rows){
     if(Rw.cls!==pc){h+=`<div class="mark cls">${t.cls[Rw.cls]}</div>`;pc=Rw.cls}
     if(p.exits.includes(Rw.n))h+=`<div class="mark exit">← ${t.exitM} →</div>`;
@@ -392,19 +424,19 @@ function cabin(){
     h+=`<div class="row ${Rw.cls}${Rw.x>=p.wx[0]&&Rw.x<=p.wx[1]?' wing':''}">`+Rw.slots.map(ch=>{
       if(ch==='|'){const s=shown?'':Rw.n;shown=true;return `<span class="aisle" aria-hidden="true">${s}</span>`}
       if(ch==='_')return '<span class="seat ghost" aria-hidden="true"></span>';
-      const f=seatFacts(p,Rw.n,ch),sc=mi>0?Object.values(scores(p,Rw.n,ch))[mi-1]:-1;
+      const f=seatFacts(p,Rw.n,ch),sc=combo(scores(p,Rw.n,ch));
       const cl=(f.window?(f.side==='left'?' wl':' wr'):'')+(sc>=0?' s'+sc:'')+(pins.some(q=>q.k===key&&q.r===Rw.n&&q.c===ch)?' pin':'');
       return `<button class="seat${cl}" data-r="${Rw.n}" data-c="${ch}" aria-label="${t.seat} ${Rw.n}${ch}${sc>=0?' · '+t.lv[sc]:''}" aria-pressed="false">${ch}</button>`;
     }).join('')+'</div>';
   }
   $('#cabin').innerHTML=h+`<div class="mark">${t.back}</div>`;
-  $('#cabin').classList.toggle('rec',mi>0);
+  $('#cabin').classList.toggle('rec',sel.length>0);
   legend();
 }
 function legend(){
-  const t=T[lang],mh=t.mh[MODES.indexOf(mode)];
-  const sw=mode==='none'?['background:var(--acc)','background:var(--wing)','background:var(--seat);box-shadow:inset 3px 0 0 var(--pri)','background:var(--acc-ink);height:3px']:['background:var(--ok-bg);border:2px solid var(--ok)','background:var(--seat)','background:var(--seat);opacity:.38'];
-  $('#legend').innerHTML=(mode==='none'?t.lg:t.lgRec).map((l,i)=>`<span><i style="${sw[i]}"></i>${l}</span>`).join('')+(mh?`<span class="mh">${mh}</span>`:'');
+  const t=T[lang],mh=sel.map(m=>`<b>${t.modes[MODES.indexOf(m)]}:</b> ${t.mh[MODES.indexOf(m)]}`).join('<br>');
+  const sw=!sel.length?['background:var(--acc)','background:var(--wing)','background:var(--seat);box-shadow:inset 3px 0 0 var(--pri)','background:var(--acc-ink);height:3px']:['background:var(--ok-bg);border:2px solid var(--ok)','background:var(--seat)','background:var(--seat);opacity:.38'];
+  $('#legend').innerHTML=(!sel.length?t.lg:t.lgRec).map((l,i)=>`<span><i style="${sw[i]}"></i>${l}</span>`).join('')+(mh?`<span class="mh">${mh}</span>`:'');
 }
 
 function select(r,c,fly){
@@ -424,7 +456,7 @@ function cmp(){
   el.style.display='block';
   const cells=pins.map(q=>{const p=PLANES[q.k],f=seatFacts(p,q.r,q.c),s=scores(p,q.r,q.c);
     const lv=v=>`<span class="lv lv${v}"><i aria-hidden="true"></i>${t.lv[v]}</span>`;
-    return [`${p.air}<br>${p.name}`,`${t.cls[f.cls]}<br>${t[typeOf(f)]}`,t.wf[f.wing],lv(s.view),lv(s.quiet),lv(s.fast),lv(s.leg)]});
+    return [`${p.air}<br>${p.name}`,`${t.cls[f.cls]}<br>${t[typeOf(f)]}`,t.wf[f.wing],lv(s.view),lv(s.quiet),lv(s.fast),lv(s.leg),lv(s.kid)]});
   el.innerHTML=`<details data-k="cmp"${isOpen('cmp')?' open':''}><summary><div>${t.cmpT} (${pins.length})</div></summary><table><thead><tr><td></td>${pins.map((q,i)=>`<th scope="col">${q.r}${q.c}<button class="x" data-rm="${i}" aria-label="${t.rm} ${q.r}${q.c}">✕</button></th>`).join('')}</tr></thead><tbody>`+
     t.cmpRows.map((h,j)=>`<tr><th scope="row">${h}</th>${cells.map(c=>`<td>${c[j]}</td>`).join('')}</tr>`).join('')+'</tbody></table></details>';
 }
@@ -436,7 +468,12 @@ function togglePin(){
 
 /* ---------- sun panel ---------- */
 const hm=m=>`${Math.floor(m/60)}:${String(m%60).padStart(2,'0')}`;
-const clk=(ms,tz)=>{const d=new Date(ms+tz*36e5);return `${String(d.getUTCHours()).padStart(2,'0')}:${String(d.getUTCMinutes()).padStart(2,'0')}`};
+const clk=(ms,z)=>new Intl.DateTimeFormat('en-GB',{timeZone:z,hour:'2-digit',minute:'2-digit',hourCycle:'h23'}).format(ms);
+// hours ahead of UTC for zone z at instant ms
+function tzOff(z,ms){const p={};for(const x of new Intl.DateTimeFormat('en-US',{timeZone:z,hourCycle:'h23',year:'numeric',month:'numeric',day:'numeric',hour:'numeric',minute:'numeric'}).formatToParts(ms))p[x.type]=+x.value;
+  return (Date.UTC(p.year,p.month-1,p.day,p.hour,p.minute)-Math.floor(ms/6e4)*6e4)/36e5}
+// wall-clock time in zone z -> UTC ms (two passes settle DST edges)
+function zoned(y,mo,d,hh,mm,z){const w=Date.UTC(y,mo-1,d,hh,mm);let u=w-tzOff(z,w)*36e5;return w-tzOff(z,u)*36e5}
 function sunForm(){
   const t=T[lang],opts=Object.entries(AIRPORTS).map(([c,a])=>`<option value="${c}">${c} · ${lang==='th'?a[0]:a[1]}</option>`).join('');
   $('#sun').innerHTML=`<details data-k="sun"${isOpen('sun')?' open':''}><summary><svg viewBox="0 0 24 24" aria-hidden="true">${ICON.sun}</svg><div>${t.sunT}<small id="sunSum"></small></div></summary>
@@ -453,8 +490,8 @@ function sunForm(){
 function sunCalc(){
   const t=T[lang],o=$('#sunOut');
   if(sunCfg.from===sunCfg.to){R=null;o.innerHTML=`<p class="mut">${t.same}</p>`;$('#sunSum').textContent=t.same;return}
-  const [y,mo,d]=sunCfg.date.split('-').map(Number),[hh,mm]=sunCfg.time.split(':').map(Number),tz=AIRPORTS[sunCfg.from][4];
-  R=route(sunCfg.from,sunCfg.to,Date.UTC(y,mo-1,d,hh,mm)-tz*36e5);
+  const [y,mo,d]=sunCfg.date.split('-').map(Number),[hh,mm]=sunCfg.time.split(':').map(Number),z=AIRPORTS[sunCfg.from][4];
+  R=route(sunCfg.from,sunCfg.to,zoned(y,mo,d,hh,mm,z));
   const p=P(),day=R.left+R.right+R.ahead,L=`${p.sideL}`,Rr=`${p.sideR}`;
   let h=`<p class="mut">${t.dur(Math.floor(R.dur/60),R.dur%60,Math.round(R.km))}</p>`;
   const sum=$('#sunSum');
@@ -675,7 +712,7 @@ function setTab(v){
   tab=v;
   $$('[data-tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===v));
   $('#stage').style.display=v==='plan'?'none':'block';
-  for(const s of ['#mapBox','#footBox','#modes'])$(s).style.display=v==='plan'?'':'none';
+  for(const s of ['#mapBox','#footBox','#modes','#modeHint'])$(s).style.display=v==='plan'?'':'none';
   $('#sun').style.display=v==='win'?'':'none';
   $('#frame').style.display=v==='win'?'block':'none';
   $('.cams').style.display=v==='3d'?'flex':'none';
@@ -686,7 +723,7 @@ function setLang(){
   const t=T[lang];document.documentElement.lang=lang;$('#lang span').textContent=lang==='th'?'EN':'ไทย';
   $$('[data-t]').forEach(e=>e.textContent=t[e.dataset.t]);$('#foot').textContent=t.foot;
   $('.cams').innerHTML=t.cams.map((c,i)=>`<button data-cam="${i}" aria-pressed="false">${c}</button>`).join('');
-  $('#modes').innerHTML=t.modes.map((m,i)=>`<button data-m="${MODES[i]}" aria-pressed="${mode===MODES[i]}">${m}</button>`).join('');
+  $('#modes').innerHTML=t.modes.map((m,i)=>`<button data-m="${MODES[i]}" aria-pressed="${i?sel.includes(MODES[i]):!sel.length}">${m}</button>`).join('');
   const groups={};for(const [k,p] of Object.entries(PLANES))(groups[p.air]=groups[p.air]||[]).push(`<option value="${k}">${p.name} · ${p.seats}</option>`);
   $('#plane').innerHTML=Object.entries(groups).map(([a,o])=>`<optgroup label="${a}">${o.join('')}</optgroup>`).join('');$('#plane').value=key;
   sunForm();cmp();
@@ -700,18 +737,61 @@ function setPlane(k){
 $('#plane').onchange=e=>setPlane(e.target.value);
 $('#lang').onclick=()=>{lang=lang==='th'?'en':'th';setLang();cabin();select(row,col)};
 $$('[data-tab]').forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
-$('#modes').onclick=e=>{const b=e.target.closest('button');if(!b)return;mode=b.dataset.m;$$('[data-m]').forEach(x=>x.setAttribute('aria-pressed',x===b));cabin();select(row,col)};
+$('#modes').onclick=e=>{const b=e.target.closest('button');if(!b)return;const m=b.dataset.m;
+  sel=m==='none'?[]:sel.includes(m)?sel.filter(x=>x!==m):[...sel,m];store('sel',sel);
+  $$('[data-m]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.m==='none'?!sel.length:sel.includes(x.dataset.m)));cabin();select(row,col)};
 $('#cabin').onclick=e=>{const b=e.target.closest('.seat[data-r]');if(b){select(+b.dataset.r,b.dataset.c);$('#info').scrollIntoView({behavior:RM?'auto':'smooth',block:'nearest'})}};
 $('#info').onclick=e=>{
   const b=e.target.closest('button');if(!b)return;const p=P(),Rw=p.byN.get(row);
   if(b.dataset.d){const nx=p.rows[clamp(Rw.i+ +b.dataset.d,0,p.rows.length-1)];select(nx.n,nx.slots.includes(col)?col:nx.slots.find(c=>c!=='|'&&c!=='_'),true)}
   else if(b.dataset.s){const L=Rw.slots.filter(c=>c!=='|'&&c!=='_');select(row,b.dataset.s==='l'?L[0]:L.at(-1),true)}
   else if(b.dataset.a==='pin')togglePin();
+  else if(b.dataset.a==='img')shareImg(b);
   else if(b.dataset.a==='share'){
     if(framed)toast(T[lang].framed);
     else navigator.clipboard.writeText(location.href).then(()=>toast(T[lang].copied),()=>toast(location.href));
   }
 };
+/* ---------- share as image ---------- */
+async function seatImage(){
+  const p=P(),t=T[lang],f=seatFacts(p,row,col),sc=scores(p,row,col),W=1080,pad=56;
+  const cols=Math.max(...p.rows.map(r=>r.slots.length)),rh=Math.max(12,Math.min(30,1400/p.rows.length)),top=400,H=top+p.rows.length*rh+170;
+  const c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d'),F='Anuphan, "Noto Sans Thai", sans-serif';
+  try{await document.fonts.load(`700 40px Anuphan`)}catch(e){}
+  const box=(x,y,w,h,r,fill)=>{g.fillStyle=fill;g.beginPath();g.roundRect(x,y,w,h,r);g.fill()};
+  g.fillStyle='#F1F5FB';g.fillRect(0,0,W,H);box(0,0,W,300,0,'#1E3A8A');
+  box(pad,60,190,190,28,'#EA580C');g.fillStyle='#000';g.font=`700 ${(row+col).length>3?64:78}px ${F}`;g.textAlign='center';g.textBaseline='middle';g.fillText(row+col,pad+95,158);
+  g.textAlign='left';g.textBaseline='alphabetic';g.fillStyle='#fff';
+  g.font=`700 44px ${F}`;g.fillText(t.wf[f.wing],pad+230,110);
+  g.font=`500 32px ${F}`;g.fillText(`${t.cls[f.cls]} · ${t[typeOf(f)]} · ${t[f.side]}`,pad+230,160);
+  g.fillText(`${p.air} ${p.name}`.slice(0,48),pad+230,205);
+  const fit=MODES.slice(1).filter(m=>sc[m]===2).map(m=>t.modes[MODES.indexOf(m)]).join(' · ')||t.fitNone;
+  g.font=`500 28px ${F}`;g.fillStyle='#DBEAFE';g.fillText(`${t.fit}: ${fit}`.slice(0,60),pad+230,250);
+  const cw=Math.min(52,(W-2*pad-60)/cols),x0=(W-cw*cols)/2,y0=top;
+  box(x0-24,y0-36,cw*cols+48,p.rows.length*rh+72,60,'#fff');
+  g.font=`600 26px ${F}`;g.fillStyle='#475569';g.textAlign='center';g.fillText('▲ '+t.front,W/2,y0-48);
+  p.rows.forEach((Rw,i)=>{const y=y0+i*rh;
+    if(Rw.x>=p.wx[0]&&Rw.x<=p.wx[1])box(x0-24,y,cw*cols+48,rh,0,'#DBEAFE');
+    if(p.exits.includes(Rw.n)){box(x0-34,y,8,rh-2,3,'#C2410C');box(x0+cw*cols+26,y,8,rh-2,3,'#C2410C')}
+    Rw.slots.forEach((ch,j)=>{if(ch==='|'||ch==='_')return;const me=Rw.n===row&&ch===col;
+      box(x0+j*cw+2,y+1,cw-4,rh-2,Math.min(6,rh/3),me?'#EA580C':'#CBD5E1')});
+    if(Rw.n===row){g.fillStyle='#EA580C';g.font=`700 30px ${F}`;g.textAlign='left';g.fillText('◀ '+row+col,x0+cw*cols+44,y+rh*.8)}
+  });
+  g.fillStyle='#475569';g.font=`600 26px ${F}`;g.textAlign='center';g.fillText('▼ '+t.back,W/2,y0+p.rows.length*rh+70);
+  g.font=`500 26px ${F}`;g.fillText(t.imgBy,W/2,H-40);
+  return new Promise(r=>c.toBlob(r,'image/png'));
+}
+async function shareImg(btn){
+  btn.disabled=true;
+  try{
+    const blob=await seatImage(),file=new File([blob],`seat-${key}-${row}${col}.png`,{type:'image/png'}),t=T[lang];
+    try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:`${t.seat} ${row}${col}`});return}}
+    catch(e){if(e.name==='AbortError')return}
+    const u=URL.createObjectURL(blob),d=$('#imgDlg');d.querySelector('img').src=u;d.querySelector('img').alt=`${t.seat} ${row}${col} · ${P().name}`;
+    $('#imgSave').href=u;$('#imgSave').download=file.name;$('#imgSave').style.display=framed?'none':'';d.showModal();
+  }finally{btn.disabled=false}
+}
+$('#imgClose').onclick=()=>$('#imgDlg').close();
 $('#cmp').onclick=e=>{const b=e.target.closest('[data-rm]');if(b){pins.splice(+b.dataset.rm,1);store('pins',pins);cmp();cabin();select(row,col)}};
 $('.cams').onclick=e=>{const b=e.target.closest('button');if(!b)return;const [a,bb,dd]=CAMS[b.dataset.cam];
   const to={a,b:bb,d:dd,tx:0,ty:0,tz:0};if(RM)Object.assign(orbit,to);else tween={from:{...orbit},to,t0:performance.now(),dur:600};
@@ -744,7 +824,7 @@ addEventListener('hashchange',()=>{const k=key;if(fromHash()){if(k!==key)setPlan
 fromHash();setLang();setPlane(key);setTab('plan');
 if(TEST){selfCheck();console.log('self-check done')}
 // installable on GitHub Pages; the artifact viewer refuses service workers, so skip it there
-if(!framed&&location.protocol==='https:'){const l=document.createElement('link');l.rel='manifest';l.href='manifest.webmanifest';document.head.append(l);
+if(!framed&&(location.protocol==='https:'||location.hostname==='localhost')){const l=document.createElement('link');l.rel='manifest';l.href='manifest.webmanifest';document.head.append(l);
   if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})}
 
 // 2D works first; 3D loads after so a CDN or WebGL failure never blocks the seat map
