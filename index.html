@@ -146,6 +146,7 @@ label.ac{display:block;font-size:14px;font-weight:600;color:var(--mute);margin-b
 .seat[aria-pressed=true]{background:var(--acc)!important;color:var(--on-acc)!important;opacity:1!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 35%,transparent)}
 .aisle{flex:0 0 18px;text-align:center;font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}
 .mark{text-align:center;font-size:13px;color:var(--mute);padding:4px}.mark.exit{color:var(--acc-ink);font-weight:700}
+.mark svg{width:16px;height:16px;vertical-align:-3px;margin:0 3px}.mark.exit{color:var(--ok);background:var(--ok-bg);border-radius:8px}.mark.lav{color:var(--ink);font-weight:600}.legend svg{width:16px;height:16px}.legend .ex{color:var(--ok)}
 .mark.cls{font-weight:700;color:var(--pri);padding-top:10px}
 .foot{font-size:13px;color:var(--mute);margin-top:14px}
 #toast{position:fixed;left:50%;bottom:calc(16px + env(safe-area-inset-bottom));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;font-size:14px;max-width:90vw;opacity:0;pointer-events:none;transition:opacity .2s;z-index:9}
@@ -322,7 +323,7 @@ th:{title:'นั่งตรงไหนดี',sub:'เลือกที่�
  exit:'แถวทางออกฉุกเฉิน: มักมีที่วางขามากกว่า แต่มีเงื่อนไขผู้นั่ง และวางของใต้เท้าไม่ได้ช่วงขึ้นลง',recline:'พนักอาจเอนได้น้อยหรือเอนไม่ได้',toilet:'ใกล้ห้องน้ำ/ครัว มีคนเดินผ่านบ่อย',
  bulk:'แถวแรกของห้องโดยสาร: ที่วางขาโล่ง แต่ไม่มีที่ใต้เบาะหน้า และจอ/ถาดอาจอยู่ในที่วางแขน',premium:'ที่นั่งชั้นพิเศษ: กว้างและเอนได้มากกว่า',
  aisleP:'ลุกเดินสะดวก แต่อาจโดนรถเข็นชน',midP:'ที่แคบสุด ต้องแบ่งที่วางแขน',winP:'พิงผนังนอนได้ แต่ลุกออกลำบาก',
- prev:'แถวหน้า',next:'แถวหลัง',pl:'ซ้ายสุด',pr:'ขวาสุด',front:'หัวเครื่อง',back:'ท้ายเครื่อง',exitM:'ทางออกฉุกเฉิน',
+ prev:'แถวหน้า',next:'แถวหลัง',pl:'ซ้ายสุด',pr:'ขวาสุด',front:'หัวเครื่อง',back:'ท้ายเครื่อง',exitM:'ทางออกฉุกเฉิน',lavM:'ห้องน้ำ',
  pin:'เทียบที่นั่งนี้',pinned:'อยู่ในตารางเทียบ',share:'แชร์ลิงก์',img:'แชร์เป็นรูป (LINE ฯลฯ)',imgT:'รูปที่นั่ง',imgTip:'กดค้างที่รูปเพื่อบันทึก หรือส่งต่อใน LINE',imgSave:'บันทึกรูป',close:'ปิด',help:'วิธีใช้',gTitle:'เริ่มใช้ใน 3 ขั้นตอน',g1t:'เลือกเครื่องบิน',g1d:'เลือกสายการบินและรุ่นจากรายการใต้ชื่อแอป',g2t:'แตะที่นั่งในผัง 2D',g2d:'ดูว่าติดปีกไหม ใกล้ห้องน้ำไหม พร้อมคะแนนความเหมาะสม',g3t:'ดู 3D และวิวจากหน้าต่าง',g3d:'หมุนดูเครื่อง แล้วเลือกเส้นทางกับเวลา เพื่อรู้ว่าแดดอยู่ฝั่งไหน',gBack:'เปลี่ยนภาษา',gGo:'เริ่มใช้งาน',imgBy:'นั่งตรงไหนดี · ดูที่นั่งเครื่องบิน',copied:'คัดลอกลิงก์แล้ว',framed:'ลิงก์ของหน้านี้ชี้มาที่นั่งนี้แล้ว ใช้ปุ่มแชร์ของหน้าเพื่อคัดลอกลิงก์',
  cmpT:'เทียบที่นั่ง',more:'วิวและข้อดีข้อเสีย',items:'ข้อ',note:'หมายเหตุข้อมูล',map:'ผังที่นั่งทั้งลำ',cmpRows:['รุ่น','ชั้น / ตำแหน่ง','ปีก','วิว','ความเงียบ','ลงเครื่องเร็ว','ที่วางขา','มีลูกเล็ก'],lv:['น้อย','ปานกลาง','ดี'],rm:'เอาออก',cmpFull:'เทียบได้ทีละ 2 ที่ เอาที่เก่าสุดออกแล้ว',cmpOne:'เลือกที่นั่งที่สอง แล้วกด “เทียบที่นั่งนี้” อีกครั้ง',
  modes:['ล้าง','วิวสวย','เงียบ','ลงเร็ว','ที่วางขา','ใกล้ห้องน้ำ','ผู้สูงอายุ','คู่รัก','มีลูกเล็ก'],modeHint:'เลือกได้หลายข้อ ระบบรวมคะแนนให้',
@@ -351,7 +352,7 @@ en:{title:'Seat View',sub:'Pick a seat, check the view, sun and wing',ac:'Airlin
  exit:'Exit row: usually more legroom, with passenger restrictions and no under-seat bags for take-off and landing.',recline:'Recline may be limited or fixed.',toilet:'Near lavatory/galley: foot traffic.',
  bulk:'First row of the cabin: open legroom, but no under-seat storage and the screen/tray may be in the armrest.',premium:'Premium cabin: wider seat, more recline.',
  aisleP:'Easy to get up; carts may bump you.',midP:'Tightest seat; shared armrests.',winP:'Lean on the wall; harder to get out.',
- prev:'Forward',next:'Aft',pl:'Far left',pr:'Far right',front:'Nose',back:'Tail',exitM:'Emergency exit',
+ prev:'Forward',next:'Aft',pl:'Far left',pr:'Far right',front:'Nose',back:'Tail',exitM:'Emergency exit',lavM:'Lavatory',
  pin:'Compare this seat',pinned:'In comparison',share:'Share link',img:'Share as image (LINE etc.)',imgT:'Seat image',imgTip:'Long-press the image to save it or forward it in LINE.',imgSave:'Save image',close:'Close',help:'How to use',gTitle:'Get started in 3 steps',g1t:'Pick your aircraft',g1d:'Choose the airline and model from the list under the app name.',g2t:'Tap a seat on the 2D map',g2d:'See wing cover, lavatory distance and a fit score.',g3t:'Try 3D and the window view',g3d:'Spin the plane, then set route and time to see which side gets the sun.',gBack:'Change language',gGo:'Start',imgBy:'Seat View · airplane seat guide',copied:'Link copied',framed:'This page\'s link now points to this seat; use the page\'s Share button to copy it.',
  cmpT:'Compare seats',more:'View, pros and cons',items:'notes',note:'About the data',map:'Full cabin map',cmpRows:['Aircraft','Cabin / position','Wing','View','Quiet','Quick off','Legroom','Infant'],lv:['Low','Fair','Good'],rm:'Remove',cmpFull:'Two seats at a time; the oldest was removed.',cmpOne:'Pick a second seat, then tap “Compare this seat” again.',
  modes:['Clear','Best view','Quiet','Quick off','Legroom','Near lavatory','Seniors','Couples','Infant'],modeHint:'Pick several; scores are combined',
@@ -437,11 +438,17 @@ function info(){
   sunMine();
 }
 
+const IC_LAV='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7" cy="4.5" r="1.7"/><path d="M7 8v5M5 21v-8h4v8"/><circle cx="17" cy="4.5" r="1.7"/><path d="M17 8l-3 8h6zM15.5 21v-5M18.5 21v-5"/></svg>';
+const IC_EXIT='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3h6v18h-6M3 12h11M10 8l4 4-4 4"/></svg>';
+// a lavatory block sits just before or after a row that starts or ends its cabin block; mid-cabin rows have none
+function lavSide(p,Rw){if(!p.lav.includes(Rw.n))return 0;const a=p.rows[Rw.i-1],b=p.rows[Rw.i+1];return !a||a.cls!==Rw.cls?-1:!b||b.cls!==Rw.cls?1:0}
 function cabin(){
   const p=P(),t=T[lang];let h=`<div class="mark">${t.front}</div>`,pc;
   for(const Rw of p.rows){
     if(Rw.cls!==pc){h+=`<div class="mark cls">${t.cls[Rw.cls]}</div>`;pc=Rw.cls}
-    if(p.exits.includes(Rw.n))h+=`<div class="mark exit">← ${t.exitM} →</div>`;
+    const ls=lavSide(p,Rw),lm=`<div class="mark lav">${IC_LAV}${t.lavM}</div>`;
+    if(ls<0)h+=lm;
+    if(p.exits.includes(Rw.n))h+=`<div class="mark exit">${IC_EXIT}${t.exitM}${IC_EXIT.replace('<svg','<svg style="transform:scaleX(-1)"')}</div>`;
     let shown=false;
     h+=`<div class="row ${Rw.cls}${Rw.x>=p.wx[0]&&Rw.x<=p.wx[1]?' wing':''}">`+Rw.slots.map(ch=>{
       if(ch==='|'){const s=shown?'':Rw.n;shown=true;return `<span class="aisle" aria-hidden="true">${s}</span>`}
@@ -450,6 +457,7 @@ function cabin(){
       const cl=(f.window?(f.side==='left'?' wl':' wr'):'')+(sc>=0?' s'+sc:'')+(pins.some(q=>q.k===key&&q.r===Rw.n&&q.c===ch)?' pin':'');
       return `<button class="seat${cl}" data-r="${Rw.n}" data-c="${ch}" aria-label="${t.seat} ${Rw.n}${ch}${sc>=0?' · '+t.lv[sc]:''}" aria-pressed="false">${ch}</button>`;
     }).join('')+'</div>';
+    if(ls>0)h+=lm;
   }
   $('#cabin').innerHTML=h+`<div class="mark">${t.back}</div>`;
   $('#cabin').classList.toggle('rec',sel.length>0);
@@ -458,7 +466,7 @@ function cabin(){
 function legend(){
   const t=T[lang],mh=sel.map(m=>`<b>${t.modes[MODES.indexOf(m)]}:</b> ${t.mh[MODES.indexOf(m)]}`).join('<br>');
   const sw=!sel.length?['background:var(--acc)','background:var(--wing)','background:var(--seat);box-shadow:inset 3px 0 0 var(--pri)','background:var(--acc-ink);height:3px']:['background:var(--ok-bg);border:2px solid var(--ok)','background:var(--seat)','background:var(--seat);opacity:.38'];
-  $('#legend').innerHTML=(!sel.length?t.lg:t.lgRec).map((l,i)=>`<span><i style="${sw[i]}"></i>${l}</span>`).join('')+(mh?`<span class="mh">${mh}</span>`:'');
+  $('#legend').innerHTML=(!sel.length?t.lg:t.lgRec).map((l,i)=>`<span><i style="${sw[i]}"></i>${l}</span>`).join('')+`<span>${IC_LAV}${t.lavM}</span><span class="ex">${IC_EXIT}${t.exitM}</span>`+(mh?`<span class="mh">${mh}</span>`:'');
 }
 
 function select(r,c,fly){
@@ -676,6 +684,11 @@ function furnish(p){
   // overwing exits: small green hatches at the exit rows that sit over the wing
   for(const n of p.exits){const r=p.byN.get(n);if(r.x<p.wx[0]||r.x>p.wx[1])continue;
     [1,-1].forEach(z=>{const h=new THREE.Mesh(new THREE.BoxGeometry(.6,.5,.05),X);h.position.set(r.x,R*.02,z*(R+.025));g.add(h)})}
+  // symbols: WC over each lavatory block, EXIT over doors and overwing hatches
+  const sym=(t,c,x,y,z)=>{const q=tag(t,c,R,1.5);q.position.set(x,y,z);g.add(q)};
+  for(const r of rows){const sg=lavSide(p,r);if(sg)sym('WC','#0E7490',r.x+sg*(PITCH[r.cls]/2+.7),R*.8,0)}
+  for(const [r,sg] of ends){const x=r.x+sg*(PITCH[r.cls]/2+.7+(p.lav.includes(r.n)?1.05:0));[1,-1].forEach(z=>sym('EXIT','#15803D',x,R*.7,z*(R+.1)))}
+  for(const n of p.exits){const r=p.byN.get(n);if(r.x>=p.wx[0]&&r.x<=p.wx[1])[1,-1].forEach(z=>sym('EXIT','#15803D',r.x,R*.55,z*(R+.1)))}
   g.add(binGroup(p,false));return g;
 }
 function build(){
@@ -732,13 +745,13 @@ function build(){
   highlight();applySun(curSun.el,curSun.rel);
 }
 const tagTex=new Map();
-function tag(text,color,R){
+function tag(text,color,R,sz=2.8){
   const k=text+color;if(!tagTex.has(k)){const cv=document.createElement('canvas');cv.width=192;cv.height=88;const g=cv.getContext('2d');
     g.fillStyle=color;g.beginPath();g.roundRect(4,4,184,64,22);g.fill();g.beginPath();g.moveTo(80,66);g.lineTo(96,84);g.lineTo(112,66);g.fill();
     g.fillStyle='#fff';g.font='700 40px Anuphan,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(text,96,38);
     const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;tagTex.set(k,t)}
   const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tagTex.get(k),depthTest:false,transparent:true,toneMapped:false}));
-  sp.scale.set(R*2.8,R*2.8*88/192,1);sp.center.set(.5,.05);sp.renderOrder=10;return sp;
+  sp.scale.set(R*sz,R*sz*88/192,1);sp.center.set(.5,.05);sp.renderOrder=10;return sp;
 }
 // seat number floats above the chosen seat (orange); the seat held for comparison gets a blue tag
 function highlight(){
