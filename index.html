@@ -942,6 +942,8 @@ $('.cams').onclick=e=>{const b=e.target.closest('button');if(!b)return;const [a,
   $$('[data-cam]').forEach(x=>x.setAttribute('aria-pressed',x===b));draw()};
 const zoom=k=>{if(tab==='win')look.fov=clamp(look.fov*k,30,95);else orbit.d=clamp(orbit.d*k,.2,2);draw()};
 $('#zin').onclick=()=>zoom(.8);$('#zout').onclick=()=>zoom(1.25);
+// mouse wheel: roll forward zooms in; trackpad pinch (ctrl+wheel) works the same; preventDefault keeps the page from scrolling over the canvas
+$('#gl').addEventListener('wheel',e=>{e.preventDefault();if(renderer)zoom(Math.exp(clamp(e.deltaY,-100,100)*.0015))},{passive:false});
 $('#play').onclick=()=>{playing=!playing;$('#play').textContent=playing?'❚❚':'▶';$('#play').setAttribute('aria-label',playing?'pause':'play');draw()};
 let last=null,moved=0;
 const gl=$('#gl');
