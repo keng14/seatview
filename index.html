@@ -118,7 +118,7 @@ label.ac{display:block;font-size:14px;font-weight:600;color:var(--mute);margin-b
 
 <style>
 #cmp{display:none;overflow-x:auto}#cmp summary{font-size:17px}
-#cmp table{border-collapse:collapse;width:100%;font-size:14px}#cmp th,#cmp td{padding:6px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+#cmp td.best{background:var(--ok-bg);font-weight:600}#cmp td.best::after{content:' ✓';color:var(--ok)}#cmp table{border-collapse:collapse;width:100%;font-size:14px}#cmp th,#cmp td{padding:6px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
 #cmp th[scope=row]{color:var(--mute);font-weight:500;white-space:nowrap}#cmp thead th{font-size:16px}
 #cmp .x{min-height:32px;min-width:32px;padding:0 6px;font-size:13px;margin-left:4px}
 .lv{display:inline-flex;gap:4px;align-items:center}.lv i{width:8px;height:8px;border-radius:50%;display:inline-block}
@@ -323,12 +323,12 @@ th:{title:'นั่งตรงไหนดี',sub:'เลือกที่�
  bulk:'แถวแรกของห้องโดยสาร: ที่วางขาโล่ง แต่ไม่มีที่ใต้เบาะหน้า และจอ/ถาดอาจอยู่ในที่วางแขน',premium:'ที่นั่งชั้นพิเศษ: กว้างและเอนได้มากกว่า',
  aisleP:'ลุกเดินสะดวก แต่อาจโดนรถเข็นชน',midP:'ที่แคบสุด ต้องแบ่งที่วางแขน',winP:'พิงผนังนอนได้ แต่ลุกออกลำบาก',
  prev:'แถวหน้า',next:'แถวหลัง',pl:'ซ้ายสุด',pr:'ขวาสุด',front:'หัวเครื่อง',back:'ท้ายเครื่อง',exitM:'ทางออกฉุกเฉิน',
- pin:'ปักหมุดเทียบ',pinned:'ปักหมุดแล้ว',share:'แชร์ลิงก์',img:'แชร์เป็นรูป (LINE ฯลฯ)',imgT:'รูปที่นั่ง',imgTip:'กดค้างที่รูปเพื่อบันทึก หรือส่งต่อใน LINE',imgSave:'บันทึกรูป',close:'ปิด',help:'วิธีใช้',gTitle:'เริ่มใช้ใน 3 ขั้นตอน',g1t:'เลือกเครื่องบิน',g1d:'เลือกสายการบินและรุ่นจากรายการใต้ชื่อแอป',g2t:'แตะที่นั่งในผัง 2D',g2d:'ดูว่าติดปีกไหม ใกล้ห้องน้ำไหม พร้อมคะแนนความเหมาะสม',g3t:'ดู 3D และวิวจากหน้าต่าง',g3d:'หมุนดูเครื่อง แล้วเลือกเส้นทางกับเวลา เพื่อรู้ว่าแดดอยู่ฝั่งไหน',gBack:'เปลี่ยนภาษา',gGo:'เริ่มใช้งาน',imgBy:'นั่งตรงไหนดี · ดูที่นั่งเครื่องบิน',copied:'คัดลอกลิงก์แล้ว',framed:'ลิงก์ของหน้านี้ชี้มาที่นั่งนี้แล้ว ใช้ปุ่มแชร์ของหน้าเพื่อคัดลอกลิงก์',
- cmpT:'เทียบที่นั่ง',more:'วิวและข้อดีข้อเสีย',items:'ข้อ',note:'หมายเหตุข้อมูล',map:'ผังที่นั่งทั้งลำ',cmpRows:['รุ่น','ชั้น / ตำแหน่ง','ปีก','วิว','ความเงียบ','ลงเครื่องเร็ว','ที่วางขา','มีลูกเล็ก'],lv:['น้อย','ปานกลาง','ดี'],rm:'เอาออก',cmpFull:'เทียบได้สูงสุด 3 ที่ เอาที่เก่าสุดออกแล้ว',
+ pin:'เทียบที่นั่งนี้',pinned:'อยู่ในตารางเทียบ',share:'แชร์ลิงก์',img:'แชร์เป็นรูป (LINE ฯลฯ)',imgT:'รูปที่นั่ง',imgTip:'กดค้างที่รูปเพื่อบันทึก หรือส่งต่อใน LINE',imgSave:'บันทึกรูป',close:'ปิด',help:'วิธีใช้',gTitle:'เริ่มใช้ใน 3 ขั้นตอน',g1t:'เลือกเครื่องบิน',g1d:'เลือกสายการบินและรุ่นจากรายการใต้ชื่อแอป',g2t:'แตะที่นั่งในผัง 2D',g2d:'ดูว่าติดปีกไหม ใกล้ห้องน้ำไหม พร้อมคะแนนความเหมาะสม',g3t:'ดู 3D และวิวจากหน้าต่าง',g3d:'หมุนดูเครื่อง แล้วเลือกเส้นทางกับเวลา เพื่อรู้ว่าแดดอยู่ฝั่งไหน',gBack:'เปลี่ยนภาษา',gGo:'เริ่มใช้งาน',imgBy:'นั่งตรงไหนดี · ดูที่นั่งเครื่องบิน',copied:'คัดลอกลิงก์แล้ว',framed:'ลิงก์ของหน้านี้ชี้มาที่นั่งนี้แล้ว ใช้ปุ่มแชร์ของหน้าเพื่อคัดลอกลิงก์',
+ cmpT:'เทียบที่นั่ง',more:'วิวและข้อดีข้อเสีย',items:'ข้อ',note:'หมายเหตุข้อมูล',map:'ผังที่นั่งทั้งลำ',cmpRows:['รุ่น','ชั้น / ตำแหน่ง','ปีก','วิว','ความเงียบ','ลงเครื่องเร็ว','ที่วางขา','มีลูกเล็ก'],lv:['น้อย','ปานกลาง','ดี'],rm:'เอาออก',cmpFull:'เทียบได้ทีละ 2 ที่ เอาที่เก่าสุดออกแล้ว',cmpOne:'เลือกที่นั่งที่สอง แล้วกด “เทียบที่นั่งนี้” อีกครั้ง',
  modes:['ล้าง','วิวสวย','เงียบ','ลงเร็ว','ที่วางขา','ใกล้ห้องน้ำ','ผู้สูงอายุ','คู่รัก','มีลูกเล็ก'],modeHint:'เลือกได้หลายข้อ ระบบรวมคะแนนให้',
  mh:['','ริมหน้าต่างที่ปีกไม่บัง','ห่างเครื่องยนต์ ไม่ติดครัว/ห้องน้ำ','ใกล้ประตูหลัก ออกเร็ว','แถวทางออกฉุกเฉินหรือแถวแรกของห้องโดยสาร','ริมทางเดิน ห่างห้องน้ำราว 2–5 แถว: เดินสั้น แต่ไม่โดนคิวและเสียงติดตัว','ริมทางเดิน ใกล้ประตูและห้องน้ำ ช่วงปีกสะเทือนน้อย และไม่ใช่แถวทางออกฉุกเฉิน (ผู้สูงอายุนั่งไม่ได้)','คู่ที่นั่งติดกัน 2 ที่ในบล็อกเดียว ไม่มีคนแปลกหน้าคั่น (เครื่อง 3-3 ต้องจองอีกที่ในแถวเดียวกัน)','แถวที่ติดตั้งเปลเด็กทารกได้ หรือใกล้ห้องน้ำ ไม่ใช่แถวทางออกฉุกเฉิน (ผู้ใหญ่ที่อุ้มเด็กนั่งไม่ได้) เครื่องลำตัวแคบส่วนใหญ่ไม่มีเปล ต้องขอเปลกับสายการบินล่วงหน้า'],fit:'เหมาะกับ',fitNone:'ไม่เด่นด้านใด',lgRec:['แนะนำ','ปานกลาง','จาง = ไม่แนะนำ'],
  lg:['ที่นั่งที่เลือก','แถวตรงปีก','ริมหน้าต่าง','ทางออกฉุกเฉิน'],cams:['ภาพรวม','มุมบน','ด้านข้าง'],load:'กำลังโหลด 3D…',fail:'อุปกรณ์นี้แสดง 3D ไม่ได้ ใช้ผัง 2D แทนได้',
- h3:'ลากเพื่อหมุน กด ＋/－ เพื่อซูม แตะที่นั่งในโมเดลแล้วกล้องจะบินเข้าไปหา',hw:'ลากเพื่อหันมอง กด ＋/－ เพื่อซูม · ภาพจำลอง ไม่ใช่ภาพถ่ายจริง',hwn:'จำลองวิวจากหน้าต่างที่ใกล้ที่สุดในแถวนี้ · ',
+ h3:'ลากเพื่อหมุน กด ＋/－ เพื่อซูม แตะที่นั่งในโมเดลแล้วกล้องจะบินเข้าไปหา',hw:'ลากเพื่อหันมอง กด ＋/－ เพื่อซูม · ภาพจำลอง ไม่ใช่ภาพถ่ายจริง',hwn:'ไม่ใช่ที่นั่งริมหน้าต่าง: เห็นเก้าอี้รอบตัวบังวิว ลากเพื่อมองไปทางอื่น · ',
  sunT:'แดดและพระอาทิตย์ระหว่างบิน',from:'จาก',to:'ไป',date:'วันที่',time:'เวลาออก (เวลาท้องถิ่นต้นทาง)',
  dur:(h,m,km)=>`บินประมาณ ${h} ชม. ${m} นาที · ${km.toLocaleString('th')} กม.`,same:'เลือกต้นทางและปลายทางคนละสนามบิน',
  sl:'ซ้าย',sr:'ขวา',sn:'หน้า/หลัง',night:'บินช่วงกลางคืนทั้งเที่ยว ไม่โดนแดด มองเห็นไฟเมืองข้างล่างได้',
@@ -352,12 +352,12 @@ en:{title:'Seat View',sub:'Pick a seat, check the view, sun and wing',ac:'Airlin
  bulk:'First row of the cabin: open legroom, but no under-seat storage and the screen/tray may be in the armrest.',premium:'Premium cabin: wider seat, more recline.',
  aisleP:'Easy to get up; carts may bump you.',midP:'Tightest seat; shared armrests.',winP:'Lean on the wall; harder to get out.',
  prev:'Forward',next:'Aft',pl:'Far left',pr:'Far right',front:'Nose',back:'Tail',exitM:'Emergency exit',
- pin:'Pin to compare',pinned:'Pinned',share:'Share link',img:'Share as image (LINE etc.)',imgT:'Seat image',imgTip:'Long-press the image to save it or forward it in LINE.',imgSave:'Save image',close:'Close',help:'How to use',gTitle:'Get started in 3 steps',g1t:'Pick your aircraft',g1d:'Choose the airline and model from the list under the app name.',g2t:'Tap a seat on the 2D map',g2d:'See wing cover, lavatory distance and a fit score.',g3t:'Try 3D and the window view',g3d:'Spin the plane, then set route and time to see which side gets the sun.',gBack:'Change language',gGo:'Start',imgBy:'Seat View · airplane seat guide',copied:'Link copied',framed:'This page\'s link now points to this seat; use the page\'s Share button to copy it.',
- cmpT:'Compare seats',more:'View, pros and cons',items:'notes',note:'About the data',map:'Full cabin map',cmpRows:['Aircraft','Cabin / position','Wing','View','Quiet','Quick off','Legroom','Infant'],lv:['Low','Fair','Good'],rm:'Remove',cmpFull:'Up to 3 seats; the oldest was removed.',
+ pin:'Compare this seat',pinned:'In comparison',share:'Share link',img:'Share as image (LINE etc.)',imgT:'Seat image',imgTip:'Long-press the image to save it or forward it in LINE.',imgSave:'Save image',close:'Close',help:'How to use',gTitle:'Get started in 3 steps',g1t:'Pick your aircraft',g1d:'Choose the airline and model from the list under the app name.',g2t:'Tap a seat on the 2D map',g2d:'See wing cover, lavatory distance and a fit score.',g3t:'Try 3D and the window view',g3d:'Spin the plane, then set route and time to see which side gets the sun.',gBack:'Change language',gGo:'Start',imgBy:'Seat View · airplane seat guide',copied:'Link copied',framed:'This page\'s link now points to this seat; use the page\'s Share button to copy it.',
+ cmpT:'Compare seats',more:'View, pros and cons',items:'notes',note:'About the data',map:'Full cabin map',cmpRows:['Aircraft','Cabin / position','Wing','View','Quiet','Quick off','Legroom','Infant'],lv:['Low','Fair','Good'],rm:'Remove',cmpFull:'Two seats at a time; the oldest was removed.',cmpOne:'Pick a second seat, then tap “Compare this seat” again.',
  modes:['Clear','Best view','Quiet','Quick off','Legroom','Near lavatory','Seniors','Couples','Infant'],modeHint:'Pick several; scores are combined',
  mh:['','Window seats the wing does not block','Away from engines, galleys and lavatories','Near the main door','Exit rows or first row of a cabin','Aisle, about 2–5 rows from a lavatory: short walk, no queue or flush noise','Aisle, near the door and lavatory, smoother over the wing, never an exit row (not allowed for seniors)','Two seats side by side in one block, no stranger between (3-3 jets need a second seat in the row)','Bassinet rows or near a lavatory, never an exit row (lap infants are not allowed there). Most narrow-body jets have no bassinet; request one from the airline in advance'],fit:'Good for',fitNone:'No standout',lgRec:['Recommended','Fair','Faded = not recommended'],
  lg:['Selected','Wing rows','Window','Exit row'],cams:['Overview','Top','Side'],load:'Loading 3D…',fail:'3D is not available on this device; use the 2D map.',
- h3:'Drag to rotate, ＋/－ to zoom, tap a seat in the model and the camera flies to it.',hw:'Drag to look around, ＋/－ to zoom. Simulation, not a photo.',hwn:'View from the nearest window in this row. ',
+ h3:'Drag to rotate, ＋/－ to zoom, tap a seat in the model and the camera flies to it.',hw:'Drag to look around, ＋/－ to zoom. Simulation, not a photo.',hwn:'Not a window seat: the seats around you block most of the view. Drag to look around. ',
  sunT:'Sun during the flight',from:'From',to:'To',date:'Date',time:'Departure (origin local time)',
  dur:(h,m,km)=>`About ${h} h ${m} min · ${km.toLocaleString('en')} km`,same:'Choose two different airports',
  sl:'Left',sr:'Right',sn:'Ahead/behind',night:'Night flight all the way: no sun, city lights below.',
@@ -478,13 +478,15 @@ function cmp(){
   el.style.display='block';
   const cells=pins.map(q=>{const p=PLANES[q.k],f=seatFacts(p,q.r,q.c),s=scores(p,q.r,q.c);
     const lv=v=>`<span class="lv lv${v}"><i aria-hidden="true"></i>${t.lv[v]}</span>`;
-    return [`${p.air}<br>${p.name}`,`${t.cls[f.cls]}<br>${t[typeOf(f)]}`,t.wf[f.wing],lv(s.view),lv(s.quiet),lv(s.fast),lv(s.leg),lv(s.kid)]});
+    return {c:[`${p.air}<br>${p.name}`,`${t.cls[f.cls]}<br>${t[typeOf(f)]}`,t.wf[f.wing],lv(s.view),lv(s.quiet),lv(s.fast),lv(s.leg),lv(s.kid)],n:[0,0,0,s.view,s.quiet,s.fast,s.leg,s.kid]}});
+  // with two seats, mark the better one per row (text label stays, so colour is not the only cue)
+  const best=(j,i)=>cells.length===2&&j>2&&cells[i].n[j]>cells[1-i].n[j];
   el.innerHTML=`<details data-k="cmp"${isOpen('cmp')?' open':''}><summary><div>${t.cmpT} (${pins.length})</div></summary><table><thead><tr><td></td>${pins.map((q,i)=>`<th scope="col">${q.r}${q.c}<button class="x" data-rm="${i}" aria-label="${t.rm} ${q.r}${q.c}">✕</button></th>`).join('')}</tr></thead><tbody>`+
-    t.cmpRows.map((h,j)=>`<tr><th scope="row">${h}</th>${cells.map(c=>`<td>${c[j]}</td>`).join('')}</tr>`).join('')+'</tbody></table></details>';
+    t.cmpRows.map((h,j)=>`<tr><th scope="row">${h}</th>${cells.map((c,i)=>`<td${best(j,i)?' class="best"':''}>${c.c[j]}${best(j,i)?'<span class="sr"> ✓</span>':''}</td>`).join('')}</tr>`).join('')+'</tbody></table>'+(pins.length===1?`<p class="mut">${t.cmpOne}</p>`:'')+'</details>';
 }
 function togglePin(){
   const i=pins.findIndex(q=>q.k===key&&q.r===row&&q.c===col);
-  if(i>=0)pins.splice(i,1);else{pins.push({k:key,r:row,c:col});if(pins.length>3){pins.shift();toast(T[lang].cmpFull)}}
+  if(i>=0)pins.splice(i,1);else{pins.push({k:key,r:row,c:col});if(pins.length>2){pins.shift();toast(T[lang].cmpFull)}}
   store('pins',pins);cmp();cabin();select(row,col);
 }
 
@@ -549,7 +551,7 @@ function sunAt(){
 }
 
 /* ---------- 3D: x = nose(-) to tail(+), +z = left side ---------- */
-let THREE=null,renderer,scene,camera,sun,hemi,fill,disc,lamps=[],model,floor,skin,seats,marker,world,ground,cloudMat,skyMat,wings=[],seatList=[],raf=0,lastT=0,playing=!RM,tween=null,perf=[],low=false,curSun={el:40,rel:60};
+let THREE=null,renderer,scene,camera,sun,hemi,fill,disc,tags,lamps=[],cab=null,cabKey='',model,floor,skin,seats,marker,world,ground,cloudMat,skyMat,wings=[],seatList=[],raf=0,lastT=0,playing=!RM,tween=null,perf=[],low=false,curSun={el:40,rel:60};
 let orbit={a:.7,b:.55,d:1,tx:0,ty:0,tz:0},look={yaw:0,pitch:-.25,fov:75};
 const CAMS=[[.7,.55,1],[Math.PI/2,1.5,1.15],[Math.PI/2,.06,1.4]];
 const resetLook=()=>look={yaw:0,pitch:-.25,fov:75};
@@ -621,7 +623,7 @@ function build(){
   if(!renderer)return;
   if(model){scene.remove(model);model.traverse(o=>{o.geometry&&o.geometry.dispose();o.material&&o.material.dispose()})}
   const p=P(),R=p.r,len=p.len+5,half=len/2;
-  model=new THREE.Group();skin=new THREE.Group();scene.add(model);wings=[];
+  model=new THREE.Group();skin=new THREE.Group();scene.add(model);wings=[];cab=null;cabKey='';
   const white=mat(0xf6f8fb,{roughness:.3}),orange=mat(0xd9622b,{roughness:.4}),metal=mat(0xc9d1dd,{metalness:.55,roughness:.35});
   // translucent barrel shows the seats; it must not cast or it would shade every seat
   skin.add(tube(R,R,len,0,0,0,mat(0xf6f8fb,{transparent:true,opacity:.26,roughness:.15,depthWrite:false})));
@@ -674,7 +676,24 @@ function build(){
   orbit.tx=orbit.ty=orbit.tz=0;
   highlight();applySun(curSun.el,curSun.rel);
 }
-function highlight(){if(marker)marker.position.set(rowX(row),-P().r*.1,zOf(row,col))}
+const tagTex=new Map();
+function tag(text,color,R){
+  const k=text+color;if(!tagTex.has(k)){const cv=document.createElement('canvas');cv.width=192;cv.height=88;const g=cv.getContext('2d');
+    g.fillStyle=color;g.beginPath();g.roundRect(4,4,184,64,22);g.fill();g.beginPath();g.moveTo(80,66);g.lineTo(96,84);g.lineTo(112,66);g.fill();
+    g.fillStyle='#fff';g.font='700 40px Anuphan,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(text,96,38);
+    const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;tagTex.set(k,t)}
+  const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tagTex.get(k),depthTest:false,transparent:true,toneMapped:false}));
+  sp.scale.set(R*2.8,R*2.8*88/192,1);sp.center.set(.5,.05);sp.renderOrder=10;return sp;
+}
+// seat number floats above the chosen seat (orange); the seat held for comparison gets a blue tag
+function highlight(){
+  if(!marker)return;const p=P(),R=p.r;marker.position.set(rowX(row),-R*.1,zOf(row,col));
+  if(tags){model.remove(tags);tags.traverse(o=>o.material&&o.material.dispose())}
+  tags=new THREE.Group();model.add(tags);
+  const put=(r,c,color,y)=>{const t=tag(r+c,color,R);t.position.set(rowX(r),y,zOf(r,c));tags.add(t)};
+  pins.filter(q=>q.k===key&&!(q.r===row&&q.c===col)).forEach(q=>put(q.r,q.c,'#1E3A8A',R*.9));
+  put(row,col,'#EA580C',R*2.9);
+}
 
 // sun from route: el = elevation, rel = angle from the nose, + = right side
 function applySun(el,rel){
@@ -721,16 +740,44 @@ function loop(now){
   render();
   if(tween||anim)raf=requestAnimationFrame(loop);else lastT=0;
 }
+// Inside view for middle/aisle seats: real cabin wall with window holes, floor, ceiling and the seats around you,
+// so neighbours and the seat ahead block most of the view. Rebuilt only when the seat changes.
+function setCabin(on,p,s){
+  const k=on?key+row+col:'';
+  if(k===cabKey)return;
+  if(cab){model.remove(cab);cab.traverse(o=>{o.geometry&&o.geometry.dispose()})}
+  cab=null;cabKey=k;if(!on)return;
+  const R=p.r,Rw=p.byN.get(row),fy=-R*.15-.28,eye=fy+1.1,xr=rowX(row),H=2.15;
+  const wallM=mat(0xe9e6df,{roughness:.9}),seatM=mat(0x2f4f8f,{roughness:.8}),headM=mat(0x3b5ea8,{roughness:.8}),rugM=mat(0x4b5a78,{roughness:1}),box=new THREE.BoxGeometry(1,1,1);
+  cab=new THREE.Group();cab.userData.eye=eye;
+  [1,-1].forEach(sg=>{
+    const sh=new THREE.Shape([[xr-10,fy],[xr+10,fy],[xr+10,fy+H],[xr-10,fy+H]].map(v=>new THREE.Vector2(...v)));
+    for(let i=-12;i<=12;i++){const h=new THREE.Path();h.absellipse(xr+i*(PITCH[Rw.cls]||.8),eye,.14,.2,0,Math.PI*2,false);sh.holes.push(h)}
+    const w=new THREE.Mesh(new THREE.ShapeGeometry(sh),wallM);w.position.z=sg*(R-.08);w.castShadow=w.receiveShadow=true;cab.add(w);
+  });
+  [[fy,-1,rugM],[fy+H,1,wallM]].forEach(([y,d,m])=>{const q=new THREE.Mesh(new THREE.PlaneGeometry(20,R*1.9),m);q.rotation.x=d*Math.PI/2;q.position.set(xr,y,0);q.receiveShadow=true;cab.add(q)});
+  const cells=[];for(let d=-3;d<=3;d++){const q=p.rows[Rw.i+d];if(q)for(const c of q.slots)if(c!=='|'&&c!=='_'&&!(q===Rw&&c===col))cells.push([q,c])}
+  const part=(m,fn)=>{const im=new THREE.InstancedMesh(box,m,cells.length),o=new THREE.Object3D();
+    cells.forEach(([q,c],i)=>{const w=R*1.8/q.slots.length*.8;fn(o,q.x,zOf(q.n,c),w);o.updateMatrix();im.setMatrixAt(i,o.matrix)});im.receiveShadow=true;cab.add(im)};
+  const put=(o,x,y,z,sx,sy,sz)=>{o.position.set(x,y,z);o.scale.set(sx,sy,sz)};
+  part(seatM,(o,x,z,w)=>put(o,x,fy+.19,z,.5,.38,w));            // cushion
+  part(seatM,(o,x,z,w)=>put(o,x+.22,fy+.69,z,.12,.62,w));       // back
+  part(headM,(o,x,z,w)=>put(o,x+.22,fy+1.18,z,.1,.24,w*.7));    // headrest
+  model.add(cab);
+}
 function render(){
   const el=$('#stage'),w=el.clientWidth,h=el.clientHeight,p=P(),win=tab==='win';
   if(!w)return;
   renderer.setSize(w,h,false);camera.aspect=w/h;
-  skin.visible=seats.visible=marker.visible=!win;
+  skin.visible=seats.visible=marker.visible=!win;if(tags)tags.visible=!win;
   model.getObjectByName('catch').visible=!win;world.visible=win;
   scene.fog=win?new THREE.Fog(skyMat.uniforms.hor.value,500,2800):null;
+  const f=win&&seatFacts(p,row,col),inside=win&&!f.window;
+  setCabin(inside,p);if(cab)cab.visible=inside;
+  $('#frame').style.display=win&&!inside?'block':'none';
   if(win){
-    const f=seatFacts(p,row,col),s=f.side==='right'?-1:f.side==='left'?1:(zOf(row,col)>=0?1:-1);
-    camera.fov=look.fov;camera.position.set(rowX(row),p.r*.2,s*(p.r+.05));
+    const s=f.side==='right'?-1:f.side==='left'?1:(zOf(row,col)>=0?1:-1);
+    camera.fov=look.fov;camera.position.set(rowX(row),inside?cab.userData.eye:p.r*.2,inside?zOf(row,col):s*(p.r+.05));
     // yaw>0 turns toward the nose
     const cp=Math.cos(look.pitch);
     camera.lookAt(camera.position.x-Math.sin(look.yaw)*cp,camera.position.y+Math.sin(look.pitch),camera.position.z+s*Math.cos(look.yaw)*cp);
@@ -750,8 +797,7 @@ function setTab(v){
   $('#stage').style.display=v==='plan'?'none':'block';
   for(const s of ['#mapBox','#footBox','#modes','#modeHint'])$(s).style.display=v==='plan'?'':'none';
   $('#sun').style.display=v==='win'?'':'none';
-  $('#frame').style.display=v==='win'?'block':'none';
-  $('.cams').style.display=v==='3d'?'flex':'none';
+    $('.cams').style.display=v==='3d'?'flex':'none';
   $('#play').style.display=v==='win'&&!RM?'block':'none';
   info();draw();
 }
