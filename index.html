@@ -551,7 +551,7 @@ function sunAt(){
 }
 
 /* ---------- 3D: x = nose(-) to tail(+), +z = left side ---------- */
-let THREE=null,renderer,scene,camera,sun,hemi,fill,disc,tags,lamps=[],cab=null,cabKey='',model,floor,skin,seats,marker,world,ground,cloudMat,skyMat,wings=[],seatList=[],raf=0,lastT=0,playing=!RM,tween=null,perf=[],low=false,curSun={el:40,rel:60};
+let THREE=null,renderer,scene,camera,sun,hemi,fill,disc,tags,furn,lamps=[],cab=null,cabKey='',model,floor,skin,seats,marker,world,ground,cloudMat,skyMat,wings=[],seatList=[],raf=0,lastT=0,playing=!RM,tween=null,perf=[],low=false,curSun={el:40,rel:60};
 let orbit={a:.7,b:.55,d:1,tx:0,ty:0,tz:0},look={yaw:0,pitch:-.25,fov:75};
 const CAMS=[[.7,.55,1],[Math.PI/2,1.5,1.15],[Math.PI/2,.06,1.4]];
 const resetLook=()=>look={yaw:0,pitch:-.25,fov:75};
@@ -648,6 +648,36 @@ function makeSeats(cells,fy,R,shadow){
   }
   return grp;
 }
+// Lavatories and galleys at cabin ends / class breaks, doors and overwing exits on the skin, overhead bins above the seats.
+// Positions come from the same rows the lavatory score uses; box shapes are generic, not a specific airline's monuments.
+function binGroup(p,solid){
+  const R=p.r,fy=-R*.15-.28,g=new THREE.Group(),a=p.rows[0].x-.4,b=p.rows.at(-1).x+.4,top=fy+2.05,zin=R*.42,zout=Math.sqrt(Math.max(0,R*R-top*top))-.06;
+  if(zout<zin+.15)return g;
+  const m=mat(0xdfe6f0,solid?{roughness:.7}:{roughness:.6,transparent:true,opacity:.3,depthWrite:false});
+  [1,-1].forEach(sg=>{const o=new THREE.Mesh(new THREE.BoxGeometry(b-a,.38,zout-zin),m);o.position.set((a+b)/2,top-.19,sg*(zin+zout)/2);o.receiveShadow=true;g.add(o)});
+  return g;
+}
+function furnish(p){
+  const R=p.r,fy=-R*.15-.28,g=new THREE.Group(),rows=p.rows,L=mat(0xdfe5ee,{roughness:.6}),G=mat(0xb9c2cf,{metalness:.4,roughness:.4}),
+    D=mat(0x7c8aa0,{roughness:.5}),X=mat(0x2e9e5b,{roughness:.5}),K=mat(0x2b3445,{roughness:.6});
+  const cap=z=>Math.min(fy+2.05,Math.sqrt(Math.max(0,R*R-z*z))-.05);
+  const blk=(x,dx,z0,z1,m)=>{const h=cap(Math.max(Math.abs(z0),Math.abs(z1)))-fy;if(h<.8)return;
+    const o=new THREE.Mesh(new THREE.BoxGeometry(dx,h,z1-z0),m);o.position.set(x,fy+h/2,(z0+z1)/2);o.castShadow=o.receiveShadow=true;g.add(o)};
+  const ends=[[rows[0],-1],[rows.at(-1),1]];
+  for(const n of p.lav){const r=p.byN.get(n),i=r.i,pre=!rows[i-1]||rows[i-1].cls!==r.cls,post=!rows[i+1]||rows[i+1].cls!==r.cls;
+    const sg=pre?-1:post?1:0;if(!sg)continue;const x=r.x+sg*(PITCH[r.cls]/2+.7);
+    [1,-1].forEach(z=>{blk(x,1,z*R*.3,z*R*.8,L);const dr=new THREE.Mesh(new THREE.BoxGeometry(.04,.9,R*.3),X);dr.position.set(x-sg*.52,fy+1.0,z*R*.55);g.add(dr)})}
+  // galley across the aisle at each end, leaving a walkway
+  for(const [r,sg] of ends){const lavHere=p.lav.includes(r.n),x=r.x+sg*(PITCH[r.cls]/2+.7+(lavHere?1.05:0)),xd=x;
+    [1,-1].forEach(z=>blk(x,.8,z*R*.12,z*R*.8,G));
+    // main door pair beside the galley: passenger door (left) and service door (right)
+    [1,-1].forEach(z=>{const d=new THREE.Mesh(new THREE.BoxGeometry(1,R*.72,.05),D);d.position.set(xd,-R*.05,z*(R+.025));g.add(d);
+      const w=new THREE.Mesh(new THREE.BoxGeometry(.2,.28,.06),K);w.position.set(xd,R*.12,z*(R+.03));g.add(w)})}
+  // overwing exits: small green hatches at the exit rows that sit over the wing
+  for(const n of p.exits){const r=p.byN.get(n);if(r.x<p.wx[0]||r.x>p.wx[1])continue;
+    [1,-1].forEach(z=>{const h=new THREE.Mesh(new THREE.BoxGeometry(.6,.5,.05),X);h.position.set(r.x,R*.02,z*(R+.025));g.add(h)})}
+  g.add(binGroup(p,false));return g;
+}
 function build(){
   if(!renderer)return;
   if(model){scene.remove(model);model.traverse(o=>{o.geometry&&o.geometry.dispose();o.material&&o.material.dispose()})}
@@ -685,7 +715,7 @@ function build(){
   });
 
   seatList=[];for(const Rw of p.rows)for(const c of Rw.slots)if(c!=='|'&&c!=='_')seatList.push([Rw.n,c]);
-  seats=makeSeats(seatList.map(([n,c])=>[p.byN.get(n),c]),-R*.15-.28,R,true);model.add(seats);
+  seats=makeSeats(seatList.map(([n,c])=>[p.byN.get(n),c]),-R*.15-.28,R,true);model.add(seats);furn=furnish(p);model.add(furn);
   // night cabin lamps: three soft point lights along the aisle, no shadows
   lamps=[-.3,0,.3].map(k=>{const l=new THREE.PointLight(0xffe0b0,0,len*.45,2);l.position.set(len*k,R*.55,0);model.add(l);return l});
   marker=new THREE.Group();
@@ -780,9 +810,9 @@ function setCabin(on,p,s){
     for(let i=-12;i<=12;i++){const h=new THREE.Path();h.absellipse(xr+i*(PITCH[Rw.cls]||.8),eye,.14,.2,0,Math.PI*2,false);sh.holes.push(h)}
     const w=new THREE.Mesh(new THREE.ShapeGeometry(sh),wallM);w.position.z=sg*(R-.08);w.castShadow=w.receiveShadow=true;cab.add(w);
   });
-  [[fy,-1,rugM],[fy+H,1,wallM]].forEach(([y,d,m])=>{const q=new THREE.Mesh(new THREE.PlaneGeometry(20,R*1.9),m);q.rotation.x=d*Math.PI/2;q.position.set(xr,y,0);q.receiveShadow=true;cab.add(q)});
+  [[fy,-1,rugM],[fy+H,1,wallM]].forEach(([y,d,m])=>{const q=new THREE.Mesh(new THREE.PlaneGeometry(20,R*1.9),m);q.rotation.x=d*Math.PI/2;q.position.set(xr,y,0);q.receiveShadow=true;q.castShadow=d>0;cab.add(q)});
   const cells=[];for(let d=-3;d<=3;d++){const q=p.rows[Rw.i+d];if(q)for(const c of q.slots)if(c!=='|'&&c!=='_'&&!(q===Rw&&c===col))cells.push([q,c])}
-  cab.add(makeSeats(cells,fy,R,false));
+  cab.add(makeSeats(cells,fy,R,false),binGroup(p,true));
   model.add(cab);
 }
 function render(){
@@ -793,7 +823,7 @@ function render(){
   model.getObjectByName('catch').visible=!win;world.visible=win;
   scene.fog=win?new THREE.Fog(skyMat.uniforms.hor.value,500,2800):null;
   const f=win&&seatFacts(p,row,col),inside=win&&!f.window;
-  setCabin(inside,p);if(cab)cab.visible=inside;
+  setCabin(inside,p);if(cab)cab.visible=inside;if(furn)furn.visible=!win||inside;
   $('#frame').style.display=win&&!inside?'block':'none';
   if(win){
     const s=f.side==='right'?-1:f.side==='left'?1:(zOf(row,col)>=0?1:-1);
