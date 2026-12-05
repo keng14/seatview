@@ -619,6 +619,35 @@ function slab(pts,thick,m){
 }
 function tube(r1,r2,len,x,y,z,m){const o=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,len,32,1,true),m);o.rotation.z=Math.PI/2;o.position.set(x,y,z);return o}
 
+// Airline-style seat: legs, cushion, reclined back, headrest and two armrests, in class colours.
+// Six instanced meshes share one rounded-box geometry and the same instance order as seatList, so tap picking stays one lookup.
+const SD={Y:{cd:.46,ch:.13,bh:.68,hh:.2,y:.3,t:.12,c:0x3b5ba5,h:0x5a7cc4},W:{cd:.5,ch:.15,bh:.72,hh:.22,y:.32,t:.14,c:0x2f7a73,h:0x4a9c94},
+  J:{cd:.62,ch:.2,bh:.85,hh:.24,y:.35,t:.2,c:0x44403c,h:0x6d665f},F:{cd:.75,ch:.24,bh:.95,hh:.28,y:.37,t:.22,c:0xd8c9b0,h:0xefe4cf}};
+function rbox(){
+  const r=.16,b=.06,x=.5-b,sh=new THREE.Shape();
+  sh.moveTo(-x+r,-x);sh.lineTo(x-r,-x);sh.quadraticCurveTo(x,-x,x,-x+r);sh.lineTo(x,x-r);sh.quadraticCurveTo(x,x,x-r,x);
+  sh.lineTo(-x+r,x);sh.quadraticCurveTo(-x,x,-x,x-r);sh.lineTo(-x,-x+r);sh.quadraticCurveTo(-x,-x,-x+r,-x);
+  const g=new THREE.ExtrudeGeometry(sh,{depth:1-2*b,bevelEnabled:true,bevelSize:b,bevelThickness:b,bevelSegments:2,curveSegments:4});
+  g.translate(0,0,-(.5-b));return g;
+}
+function makeSeats(cells,fy,R,shadow){
+  const g=rbox(),grp=new THREE.Group(),o=new THREE.Object3D(),col=new THREE.Color();
+  const parts=[
+    ['k',(d,x,z,w)=>[x,(d.y-d.ch/2)/2,z,.28,d.y-d.ch/2,w*.35,0]],
+    ['c',(d,x,z,w)=>[x-.04,d.y,z,d.cd,d.ch,w,0]],
+    ['c',(d,x,z,w)=>[x+d.cd/2-.02,d.y+d.ch/2+d.bh/2,z,.11,d.bh,w,-d.t]],
+    ['h',(d,x,z,w)=>[x+d.cd/2-.02+Math.sin(d.t)*d.bh*.55,d.y+d.ch/2+d.bh+d.hh*.3,z,.1,d.hh,w*.72,-d.t]],
+    ['k',(d,x,z,w)=>[x-.02,d.y+d.ch/2+.14,z-w/2,.36,.05,.05,0]],
+    ['k',(d,x,z,w)=>[x-.02,d.y+d.ch/2+.14,z+w/2,.36,.05,.05,0]]];
+  for(const [ck,fn] of parts){
+    const im=new THREE.InstancedMesh(g,new THREE.MeshStandardMaterial({color:0xffffff,roughness:.75,metalness:.05}),cells.length);
+    cells.forEach(([Rw,c],i)=>{const d=SD[Rw.cls]||SD.Y,w=R*1.8/Rw.slots.length*.84,v=fn(d,Rw.x,zOf(Rw.n,c),w);
+      o.position.set(v[0],fy+v[1],v[2]);o.rotation.set(0,0,v[6]);o.scale.set(v[3],v[4],v[5]);o.updateMatrix();
+      im.setMatrixAt(i,o.matrix);im.setColorAt(i,col.set(ck==='k'?0x242a38:d[ck]))});
+    im.castShadow=shadow;im.receiveShadow=true;grp.add(im);
+  }
+  return grp;
+}
 function build(){
   if(!renderer)return;
   if(model){scene.remove(model);model.traverse(o=>{o.geometry&&o.geometry.dispose();o.material&&o.material.dispose()})}
@@ -656,11 +685,7 @@ function build(){
   });
 
   seatList=[];for(const Rw of p.rows)for(const c of Rw.slots)if(c!=='|'&&c!=='_')seatList.push([Rw.n,c]);
-  seats=solid(new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),mat(0x2f4f8f,{roughness:.8}),seatList.length));
-  const d=new THREE.Object3D();
-  seatList.forEach(([n,c],i)=>{const Rw=p.byN.get(n),w=R*1.8/Rw.slots.length,hgt=Rw.cls==='J'?.8:.55;
-    d.position.set(Rw.x,-R*.15-.28+hgt/2,zOf(n,c));d.scale.set(PITCH[Rw.cls]*.62,hgt,w*.8);d.updateMatrix();seats.setMatrixAt(i,d.matrix)});
-  model.add(seats);
+  seats=makeSeats(seatList.map(([n,c])=>[p.byN.get(n),c]),-R*.15-.28,R,true);model.add(seats);
   // night cabin lamps: three soft point lights along the aisle, no shadows
   lamps=[-.3,0,.3].map(k=>{const l=new THREE.PointLight(0xffe0b0,0,len*.45,2);l.position.set(len*k,R*.55,0);model.add(l);return l});
   marker=new THREE.Group();
@@ -747,7 +772,7 @@ function setCabin(on,p,s){
   if(k===cabKey)return;
   if(cab){model.remove(cab);cab.traverse(o=>{o.geometry&&o.geometry.dispose()})}
   cab=null;cabKey=k;if(!on)return;
-  const R=p.r,Rw=p.byN.get(row),fy=-R*.15-.28,eye=fy+1.1,xr=rowX(row),H=2.15;
+  const R=p.r,Rw=p.byN.get(row),fy=-R*.15-.28,eye=fy+1.12,xr=rowX(row),H=2.15;
   const wallM=mat(0xe9e6df,{roughness:.9}),seatM=mat(0x2f4f8f,{roughness:.8}),headM=mat(0x3b5ea8,{roughness:.8}),rugM=mat(0x4b5a78,{roughness:1}),box=new THREE.BoxGeometry(1,1,1);
   cab=new THREE.Group();cab.userData.eye=eye;
   [1,-1].forEach(sg=>{
@@ -757,12 +782,7 @@ function setCabin(on,p,s){
   });
   [[fy,-1,rugM],[fy+H,1,wallM]].forEach(([y,d,m])=>{const q=new THREE.Mesh(new THREE.PlaneGeometry(20,R*1.9),m);q.rotation.x=d*Math.PI/2;q.position.set(xr,y,0);q.receiveShadow=true;cab.add(q)});
   const cells=[];for(let d=-3;d<=3;d++){const q=p.rows[Rw.i+d];if(q)for(const c of q.slots)if(c!=='|'&&c!=='_'&&!(q===Rw&&c===col))cells.push([q,c])}
-  const part=(m,fn)=>{const im=new THREE.InstancedMesh(box,m,cells.length),o=new THREE.Object3D();
-    cells.forEach(([q,c],i)=>{const w=R*1.8/q.slots.length*.8;fn(o,q.x,zOf(q.n,c),w);o.updateMatrix();im.setMatrixAt(i,o.matrix)});im.receiveShadow=true;cab.add(im)};
-  const put=(o,x,y,z,sx,sy,sz)=>{o.position.set(x,y,z);o.scale.set(sx,sy,sz)};
-  part(seatM,(o,x,z,w)=>put(o,x,fy+.19,z,.5,.38,w));            // cushion
-  part(seatM,(o,x,z,w)=>put(o,x+.22,fy+.69,z,.12,.62,w));       // back
-  part(headM,(o,x,z,w)=>put(o,x+.22,fy+1.18,z,.1,.24,w*.7));    // headrest
+  cab.add(makeSeats(cells,fy,R,false));
   model.add(cab);
 }
 function render(){
@@ -895,7 +915,7 @@ gl.onpointerup=e=>{
   last=null;if(tab!=='3d'||moved>6||!renderer)return;
   const r=gl.getBoundingClientRect(),ray=new THREE.Raycaster();
   ray.setFromCamera({x:(e.clientX-r.left)/r.width*2-1,y:-(e.clientY-r.top)/r.height*2+1},camera);
-  const hit=ray.intersectObject(seats)[0];if(hit)return select(...seatList[hit.instanceId],true);
+  const hit=ray.intersectObject(seats,true)[0];if(hit)return select(...seatList[hit.instanceId],true);
   // a tap between seats lands on the floor: take the nearest seat so small targets stay easy to hit
   const f=ray.intersectObject(floor)[0];if(!f)return;let best=null,bd=1.5;
   for(const [n,c] of seatList){const d=Math.hypot(rowX(n)-f.point.x,zOf(n,c)-f.point.z);if(d<bd){bd=d;best=[n,c]}}
