@@ -687,7 +687,6 @@ function furnish(p){
   // symbols: WC over each lavatory block, EXIT over doors and overwing hatches
   const sym=(t,c,x,y,z)=>{const q=tag(t,c,R,1.5);q.position.set(x,y,z);g.add(q)};
   for(const r of rows){const sg=lavSide(p,r);if(sg)sym('WC','#0E7490',r.x+sg*(PITCH[r.cls]/2+.7),R*.8,0)}
-  for(const [r,sg] of ends){const x=r.x+sg*(PITCH[r.cls]/2+.7+(p.lav.includes(r.n)?1.05:0));[1,-1].forEach(z=>sym('EXIT','#15803D',x,R*.7,z*(R+.1)))}
   for(const n of p.exits){const r=p.byN.get(n);if(r.x>=p.wx[0]&&r.x<=p.wx[1])[1,-1].forEach(z=>sym('EXIT','#15803D',r.x,R*.55,z*(R+.1)))}
   g.add(binGroup(p,false));return g;
 }
