@@ -136,6 +136,7 @@ label.ac{display:block;font-size:14px;font-weight:600;color:var(--mute);margin-b
 .row{display:flex;justify-content:center;align-items:center;gap:3px;padding:2px;border-radius:8px;min-width:max-content;margin:0 auto}
 .row.wing{background:var(--wing)}
 .seat{flex:1 1 0;width:0;max-width:40px;min-width:26px;min-height:44px;padding:0;border-radius:10px 10px 6px 6px;background:var(--seat);border-color:transparent;font-size:12px;font-weight:600;color:var(--mute);position:relative}
+.seat.wn{outline:2px dashed var(--warn);outline-offset:-3px}
 .row.J .seat{max-width:58px;min-height:52px;border-radius:14px 14px 8px 8px}.row.W .seat{max-width:46px}
 .ghost{visibility:hidden;display:block}
 .seat.wl{box-shadow:inset 3px 0 0 var(--pri)}.seat.wr{box-shadow:inset -3px 0 0 var(--pri)}
@@ -192,13 +193,15 @@ label.ac{display:block;font-size:14px;font-weight:600;color:var(--mute);margin-b
    Rows, letters, exits and lavatories follow seatmap.app / seatcompare.ai row lists (checked Dec 2026); seat totals match the airline counts.
    New types (Dec 2026): TG 777-300ER, SQ A380 upper deck, Thai Lion 737-800 from seatmap.app; AirAsia X A330-300 from seatcompare.ai
    (row 7 A-C side inferred to reach 365 Y) with wing rows 20-33 from economytraveller.com. bas = bassinet rows (none listed for narrow-bodies).
+   flags (nr no/limited recline, nw no window, mw misaligned window; 'N*' = whole row) come from seatcompare.ai guides for AirAsia A320/A321neo
+   and Scoot 787-9 (Dec 2026); other aircraft have none yet. A321neo exits 19/20 per the same guide.
    shortcut: wing rows are still estimated from door/overwing-exit positions; SQ A380 rows 41/58-59/70-79 side blocks
    are inferred to reach the published 342 Y seats. Replace with airline data when available. */
 const PITCH={F:1.9,J:1.2,W:.97,Y:.79};
 const Y3='ABC|DEF|HJK';
 const PLANES={
- 'ak-a320':{bas:[],air:'AirAsia',name:'Airbus A320',seats:'180',r:1.98,span:16,sweep:7.5,wing:[9,18],exits:[12,14],lav:[1,31],skip:[13],cab:[['Y',1,31,'ABC|DEF']]},
- 'ak-a321n':{bas:[],air:'AirAsia',name:'Airbus A321neo',seats:'236',r:1.98,span:16,sweep:7.5,wing:[26,35],exits:[19,20,30],lav:[1,41],skip:[13],cab:[['Y',1,28,'ABC|DEF'],['Y',29,29,'ABC|D_F'],['Y',30,40,'ABC|DEF'],['Y',41,41,'ABC|___']]},
+ 'ak-a320':{bas:[],air:'AirAsia',name:'Airbus A320',seats:'180',r:1.98,span:16,sweep:7.5,wing:[9,18],exits:[12,14],lav:[1,31],skip:[13],flags:{nr:'11A 11B 11E 11F 12*'},cab:[['Y',1,31,'ABC|DEF']]},
+ 'ak-a321n':{bas:[],air:'AirAsia',name:'Airbus A321neo',seats:'236',r:1.98,span:16,sweep:7.5,wing:[16,26],exits:[19,20],lav:[1,41],skip:[13],flags:{nr:'18A 18B 18E 18F 19A 19B 19E 19F 41A 41B 41C',nw:'30A 30F',mw:'4A 4F 21A 21F 24A 24F 27A 27F 32A 32F 35A 35F 38A 38F 41A'},cab:[['Y',1,28,'ABC|DEF'],['Y',29,29,'ABC|D_F'],['Y',30,40,'ABC|DEF'],['Y',41,41,'ABC|___']]},
  'tg-a321n':{bas:[],air:'Thai Airways',name:'Airbus A321neo',seats:'16J · 159Y',r:1.98,span:16,sweep:7.5,wing:[32,41],exits:[36],lav:[11,56],skip:[13],cab:[['J',11,11,'AC|HK'],['J',12,12,'_B|J_'],['J',14,14,'AC|HK'],['J',15,15,'_B|J_'],['J',16,16,'AC|HK'],['Y',31,56,'ABC|HJK'],['Y',57,57,'___|HJK']]},
  'tg-789':{bas:[11,31,49],air:'Thai Airways',name:'Boeing 787-9',seats:'30J · 268Y',r:2.94,span:27,sweep:16,wing:[33,44],exits:[31,48],lav:[11,31,49,62],skip:[13,47],cab:[['J',11,18,'A|EF|K'],['J',19,19,'A|__|K'],['Y',31,46,Y3],['Y',48,48,'ABC|___|HJK'],['Y',49,60,Y3],['Y',61,61,'_AC|DEG|HK_'],['Y',62,62,'___|DEF|___']]},
  'tg-359':{bas:[11,31,49],air:'Thai Airways',name:'Airbus A350-900',seats:'32J · 289Y',r:2.98,span:29,sweep:17,wing:[33,46],exits:[31,49],lav:[11,31,48,62],skip:[13],cab:[['J',11,11,'B|EF|J'],['J',12,12,'A|DG|K'],['J',14,14,'B|EF|J'],['J',15,15,'A|DG|K'],['J',16,16,'B|EF|J'],['J',17,17,'A|DG|K'],['J',18,18,'B|EF|J'],['J',19,19,'A|DG|K'],
@@ -217,7 +220,7 @@ const PLANES={
    cab:[['J',1,3,'AC|DG|HK'],['Y',7,7,'___|DFG|HJK'],['Y',8,14,'ABC|DFG|HJK'],['Y',15,15,'___|___|HJK'],['Y',16,33,'ABC|DFG|HJK'],['Y',34,34,'___|DFG|___'],['Y',35,43,'ABC|DFG|HJK'],['Y',44,51,'_AC|DFG|HK_']]},
  'sl-738':{bas:[],air:'Thai Lion Air',name:'Boeing 737-800',seats:'189',r:1.88,span:17,sweep:7.5,wing:[15,23],exits:[17,18],lav:[1,34],skip:[13,14],cab:[['Y',1,1,'ABC|___'],['Y',2,34,'ABC|DEF']]},
  'tr-e2':{bas:[],air:'Scoot',name:'Embraer E190-E2',seats:'112',r:1.5,span:15.3,sweep:6.5,wing:[8,15],exits:[11],lav:[1,28],cab:[['Y',1,28,'AC|DF']]},
- 'tr-789':{bas:[6,30],air:'Scoot',name:'Boeing 787-9',seats:'35 ScootPlus · 340Y',r:2.94,span:27,sweep:16,wing:[13,29],exits:[11,31],lav:[1,29,44],
+ 'tr-789':{bas:[6,30],air:'Scoot',name:'Boeing 787-9',seats:'35 ScootPlus · 340Y',r:2.94,span:27,sweep:16,wing:[13,29],exits:[11,31],lav:[1,29,44],flags:{nw:'6A 6K',mw:'2A 2K 4A 4K'},
    cab:[['W',1,5,'AC|DEF|HK'],['Y',6,28,Y3],['Y',29,29,'ABC|___|___'],['Y',30,30,'___|DEF|___'],['Y',31,43,Y3],['Y',44,44,'_AC|DEF|HK_'],['Y',45,45,'___|DEF|___']]},
  'atr72':{bas:[],air:'ทั่วไป / Generic',name:'ATR 72-600',seats:'72',r:1.45,span:12,sweep:.3,high:true,rearDoor:true,wing:[6,10],exits:[1],lav:[18],cab:[['Y',1,18,'AC|DF']]}
 };
@@ -228,6 +231,7 @@ function prep(p){
   let x=0;
   rows.forEach((r,i)=>{if(i){const q=rows[i-1];x+=(PITCH[q.cls]+PITCH[r.cls])/2+(q.cls!==r.cls?1.4:0)+(p.exits.includes(r.n)?.35:0)}r.x=x;r.i=i});
   rows.forEach(r=>r.x-=x/2);
+  p.fs=Object.fromEntries(['nr','nw','mw'].map(k=>[k,new Set((p.flags?.[k]||'').split(' ').filter(Boolean))]));
   p.rows=rows;p.len=x;p.byN=new Map(rows.map(r=>[r.n,r]));
   const w0=p.byN.get(p.wing[0]),w1=p.byN.get(p.wing[1]);
   p.wx=[w0.x-PITCH[w0.cls]/2,w1.x+PITCH[w1.cls]/2];
@@ -248,7 +252,8 @@ function seatFacts(p,n,c){
   const wing=R.x<w0?'front':R.x>w1?'behind':(R.x<w0+m||R.x>w1-m)?'edge':'over';
   const prev=p.rows[R.i-1],next=p.rows[R.i+1];
   const f0=(R.x-p.rows[0].x)/p.len;
-  return {window,aisle,side,wing,cls:R.cls,x:R.x,exit:p.exits.includes(n),beforeExit:!!next&&p.exits.includes(next.n),
+  const fl=k=>p.fs[k].has(n+c)||p.fs[k].has(n+'*');
+  return {window,aisle,side,wing,nr:fl('nr'),nw:fl('nw'),mw:fl('mw'),cls:R.cls,x:R.x,exit:p.exits.includes(n),beforeExit:!!next&&p.exits.includes(next.n),
     last:!next,bulk:!prev||prev.cls!==R.cls,galley:!prev||!next||next.cls!==R.cls,door:p.rearDoor?1-f0:f0};
 }
 // 0 = poor, 1 = ok, 2 = good, per recommendation mode
@@ -256,10 +261,10 @@ function seatFacts(p,n,c){
 function combo(s){if(!sel.length)return -1;const v=sel.map(m=>s[m]),a=v.reduce((x,y)=>x+y,0)/v.length;return Math.min(a>=1.5?2:a>=.75?1:0,v.includes(0)?1:2)}
 function scores(p,n,c){
   const f=seatFacts(p,n,c);
-  const view=!f.window?0:p.high?(f.wing==='over'?1:2):(f.wing==='over'?0:f.wing==='edge'?1:2);
+  const view=!f.window||f.nw?0:Math.max(0,(p.high?(f.wing==='over'?1:2):(f.wing==='over'?0:f.wing==='edge'?1:2))-(f.mw?1:0));
   let quiet=f.wing==='front'?2:f.wing==='behind'?0:1;if(f.galley)quiet=Math.max(0,quiet-1);
   const fast=f.door<.25?2:f.door<.6?1:0;
-  const leg=f.cls!=='Y'?2:(f.beforeExit||f.last)?0:(f.exit||f.bulk)?2:1;
+  const leg=f.cls!=='Y'?2:(f.beforeExit||f.last||f.nr)?0:(f.exit||f.bulk)?2:1;
   const gx=p.lav.map(n=>p.byN.get(n).x);
   const d=Math.min(...gx.map(x=>Math.abs(x-f.x)));
   let lav=d<.9?1:d<=4.5?2:d<=9?1:0;if(!f.aisle)lav=Math.min(lav,f.window?1:0);
@@ -323,7 +328,7 @@ th:{title:'นั่งตรงไหนดี',sub:'เลือกที่�
  wf:{front:'ไม่ติดปีก · หน้าปีก',edge:'ติดขอบปีก',over:'ติดปีก',behind:'ไม่ติดปีก · หลังปีก'},
  vf:{front:'เห็นพื้นดินและขอบฟ้าชัด ปีกอยู่ด้านหลัง ต้องเหลียวไปดู',edge:'ปีกบังพื้นบางส่วน ยังมองเลยปีกลงไปได้',over:'ปีกบังวิวด้านล่างเกือบหมด เห็นท้องฟ้า ขอบฟ้า และแผ่นปีกขยับตอนขึ้นลง',behind:'เห็นปีกและเครื่องยนต์อยู่ด้านหน้า พื้นดินยังเห็นได้ ท้ายลำอาจมีไอร้อนเครื่องยนต์ทำให้ภาพพร่า'},
  high:'ปีกอยู่เหนือหน้าต่าง จึงไม่บังพื้นดิน แต่ใกล้ปีกจะเห็นใบพัด เครื่องยนต์ และล้อบังบางส่วน',
- noWin:'ไม่ได้นั่งติดหน้าต่าง มองวิวได้จำกัดผ่านผู้โดยสารข้าง ๆ',noWinC:'อยู่กลางลำ แทบมองไม่เห็นวิว',
+ fNr:'เอนไม่ได้/จำกัด',fNw:'ไม่มีหน้าต่าง',fMw:'หน้าต่างเหลื่อม',noWinF:'ที่นั่งนี้ไม่มีหน้าต่าง (ติดผนัง) ดูวิวไม่ได้',misal:'หน้าต่างเหลื่อมจากที่นั่ง ต้องโน้มตัวดูวิว',noWin:'ไม่ได้นั่งติดหน้าต่าง มองวิวได้จำกัดผ่านผู้โดยสารข้าง ๆ',noWinC:'อยู่กลางลำ แทบมองไม่เห็นวิว',
  sWing:'ใกล้จุดศูนย์ถ่วง สั่นน้อยกว่าบริเวณอื่น',sBack:'ท้ายลำรู้สึกสั่นจากหลุมอากาศมากกว่า',sFront:'ด้านหน้าเสียงเครื่องยนต์เบากว่า',
  noise:'ใกล้เครื่องยนต์/ใบพัด เสียงดังกว่า',fast:'ใกล้ประตูหลัก ลงเครื่องได้เร็ว',slow:'ไกลประตูหลัก ลงเครื่องช้า',
  exit:'แถวทางออกฉุกเฉิน: มักมีที่วางขามากกว่า แต่มีเงื่อนไขผู้นั่ง และวางของใต้เท้าไม่ได้ช่วงขึ้นลง',recline:'พนักอาจเอนได้น้อยหรือเอนไม่ได้',toilet:'ใกล้ห้องน้ำ/ครัว มีคนเดินผ่านบ่อย',
@@ -331,7 +336,7 @@ th:{title:'นั่งตรงไหนดี',sub:'เลือกที่�
  aisleP:'ลุกเดินสะดวก แต่อาจโดนรถเข็นชน',midP:'ที่แคบสุด ต้องแบ่งที่วางแขน',winP:'พิงผนังนอนได้ แต่ลุกออกลำบาก',
  prev:'แถวหน้า',next:'แถวหลัง',pl:'ซ้ายสุด',pr:'ขวาสุด',front:'หัวเครื่อง',back:'ท้ายเครื่อง',exitM:'ทางออกฉุกเฉิน',lavM:'ห้องน้ำ',
  pin:'เทียบที่นั่งนี้',pinned:'อยู่ในตารางเทียบ',share:'แชร์ลิงก์',img:'แชร์เป็นรูป (LINE ฯลฯ)',imgT:'รูปที่นั่ง',imgTip:'กดค้างที่รูปเพื่อบันทึก หรือส่งต่อใน LINE',imgSave:'บันทึกรูป',close:'ปิด',help:'วิธีใช้',gTitle:'เริ่มใช้ใน 3 ขั้นตอน',g1t:'เลือกเครื่องบิน',g1d:'เลือกสายการบินและรุ่นจากรายการใต้ชื่อแอป',g2t:'แตะที่นั่งในผัง 2D',g2d:'ดูว่าติดปีกไหม ใกล้ห้องน้ำไหม พร้อมคะแนนความเหมาะสม',g3t:'ดู 3D และวิวจากหน้าต่าง',g3d:'หมุนดูเครื่อง แล้วเลือกเส้นทางกับเวลา เพื่อรู้ว่าแดดอยู่ฝั่งไหน',gBack:'เปลี่ยนภาษา',gGo:'เริ่มใช้งาน',imgBy:'นั่งตรงไหนดี · ดูที่นั่งเครื่องบิน',copied:'คัดลอกลิงก์แล้ว',framed:'ลิงก์ของหน้านี้ชี้มาที่นั่งนี้แล้ว ใช้ปุ่มแชร์ของหน้าเพื่อคัดลอกลิงก์',
- cmpT:'เทียบที่นั่ง',more:'วิวและข้อดีข้อเสีย',items:'ข้อ',note:'หมายเหตุข้อมูล',map:'ผังที่นั่งทั้งลำ',cmpRows:['รุ่น','ชั้น / ตำแหน่ง','ปีก','วิว','ความเงียบ','ลงเครื่องเร็ว','ที่วางขา','มีลูกเล็ก'],lv:['น้อย','ปานกลาง','ดี'],rm:'เอาออก',cmpFull:'เทียบได้ทีละ 2 ที่ เอาที่เก่าสุดออกแล้ว',cmpOne:'เลือกที่นั่งที่สอง แล้วกด “เทียบที่นั่งนี้” อีกครั้ง',
+ cmpT:'เทียบที่นั่ง',more:'วิวและข้อดีข้อเสีย',items:'ข้อ',note:'หมายเหตุข้อมูล',map:'ผังที่นั่งทั้งลำ',cmpRows:['รุ่น','ชั้น / ตำแหน่ง','ปีก','ข้อควรระวัง','วิว','ความเงียบ','ลงเครื่องเร็ว','ที่วางขา','มีลูกเล็ก'],lv:['น้อย','ปานกลาง','ดี'],rm:'เอาออก',cmpFull:'เทียบได้ทีละ 2 ที่ เอาที่เก่าสุดออกแล้ว',cmpOne:'เลือกที่นั่งที่สอง แล้วกด “เทียบที่นั่งนี้” อีกครั้ง',
  modes:['ล้าง','วิวสวย','เงียบ','ลงเร็ว','ที่วางขา','ใกล้ห้องน้ำ','ผู้สูงอายุ','คู่รัก','มีลูกเล็ก'],modeHint:'เลือกได้หลายข้อ ระบบรวมคะแนนให้',
  mh:['','ริมหน้าต่างที่ปีกไม่บัง','ห่างเครื่องยนต์ ไม่ติดครัว/ห้องน้ำ','ใกล้ประตูหลัก ออกเร็ว','แถวทางออกฉุกเฉินหรือแถวแรกของห้องโดยสาร','ริมทางเดิน ห่างห้องน้ำราว 2–5 แถว: เดินสั้น แต่ไม่โดนคิวและเสียงติดตัว','ริมทางเดิน ใกล้ประตูและห้องน้ำ ช่วงปีกสะเทือนน้อย และไม่ใช่แถวทางออกฉุกเฉิน (ผู้สูงอายุนั่งไม่ได้)','คู่ที่นั่งติดกัน 2 ที่ในบล็อกเดียว ไม่มีคนแปลกหน้าคั่น (เครื่อง 3-3 ต้องจองอีกที่ในแถวเดียวกัน)','แถวที่ติดตั้งเปลเด็กทารกได้ หรือใกล้ห้องน้ำ ไม่ใช่แถวทางออกฉุกเฉิน (ผู้ใหญ่ที่อุ้มเด็กนั่งไม่ได้) เครื่องลำตัวแคบส่วนใหญ่ไม่มีเปล ต้องขอเปลกับสายการบินล่วงหน้า'],fit:'เหมาะกับ',fitNone:'ไม่เด่นด้านใด',lgRec:['แนะนำ','ปานกลาง','จาง = ไม่แนะนำ'],
  lg:['ที่นั่งที่เลือก','แถวตรงปีก','ริมหน้าต่าง','ทางออกฉุกเฉิน'],cams:['ภาพรวม','มุมบน','ด้านข้าง'],load:'กำลังโหลด 3D…',fail:'อุปกรณ์นี้แสดง 3D ไม่ได้ ใช้ผัง 2D แทนได้',
@@ -352,7 +357,7 @@ en:{title:'Seat View',sub:'Pick a seat, check the view, sun and wing',ac:'Airlin
  wf:{front:'Clear of wing · ahead',edge:'Wing edge',over:'Over the wing',behind:'Clear of wing · behind'},
  vf:{front:'Clear view of ground and horizon; the wing is behind you.',edge:'The wing hides part of the ground; you can still see past it.',over:'The wing hides most of the view below. Sky, horizon and moving flaps.',behind:'Wing and engine ahead of you, ground still visible. Far aft, engine exhaust may blur the view.'},
  high:'High wing sits above the window, so the ground stays visible; near it the propeller, engine and gear are in view.',
- noWin:'Not a window seat: limited view past your neighbour.',noWinC:'Centre of the cabin: almost no view.',
+ fNr:'No/limited recline',fNw:'No window',fMw:'Misaligned window',noWinF:'This seat has no window (wall panel): no view.',misal:'Window is misaligned with the seat: you must lean to see out.',noWin:'Not a window seat: limited view past your neighbour.',noWinC:'Centre of the cabin: almost no view.',
  sWing:'Near the centre of gravity: less bumpy.',sBack:'The rear feels turbulence more.',sFront:'Quieter ahead of the engines.',
  noise:'Close to engine/propeller: louder.',fast:'Near the main door: quick off.',slow:'Far from the main door: slow off.',
  exit:'Exit row: usually more legroom, with passenger restrictions and no under-seat bags for take-off and landing.',recline:'Recline may be limited or fixed.',toilet:'Near lavatory/galley: foot traffic.',
@@ -360,7 +365,7 @@ en:{title:'Seat View',sub:'Pick a seat, check the view, sun and wing',ac:'Airlin
  aisleP:'Easy to get up; carts may bump you.',midP:'Tightest seat; shared armrests.',winP:'Lean on the wall; harder to get out.',
  prev:'Forward',next:'Aft',pl:'Far left',pr:'Far right',front:'Nose',back:'Tail',exitM:'Emergency exit',lavM:'Lavatory',
  pin:'Compare this seat',pinned:'In comparison',share:'Share link',img:'Share as image (LINE etc.)',imgT:'Seat image',imgTip:'Long-press the image to save it or forward it in LINE.',imgSave:'Save image',close:'Close',help:'How to use',gTitle:'Get started in 3 steps',g1t:'Pick your aircraft',g1d:'Choose the airline and model from the list under the app name.',g2t:'Tap a seat on the 2D map',g2d:'See wing cover, lavatory distance and a fit score.',g3t:'Try 3D and the window view',g3d:'Spin the plane, then set route and time to see which side gets the sun.',gBack:'Change language',gGo:'Start',imgBy:'Seat View · airplane seat guide',copied:'Link copied',framed:'This page\'s link now points to this seat; use the page\'s Share button to copy it.',
- cmpT:'Compare seats',more:'View, pros and cons',items:'notes',note:'About the data',map:'Full cabin map',cmpRows:['Aircraft','Cabin / position','Wing','View','Quiet','Quick off','Legroom','Infant'],lv:['Low','Fair','Good'],rm:'Remove',cmpFull:'Two seats at a time; the oldest was removed.',cmpOne:'Pick a second seat, then tap “Compare this seat” again.',
+ cmpT:'Compare seats',more:'View, pros and cons',items:'notes',note:'About the data',map:'Full cabin map',cmpRows:['Aircraft','Cabin / position','Wing','Watch-outs','View','Quiet','Quick off','Legroom','Infant'],lv:['Low','Fair','Good'],rm:'Remove',cmpFull:'Two seats at a time; the oldest was removed.',cmpOne:'Pick a second seat, then tap “Compare this seat” again.',
  modes:['Clear','Best view','Quiet','Quick off','Legroom','Near lavatory','Seniors','Couples','Infant'],modeHint:'Pick several; scores are combined',
  mh:['','Window seats the wing does not block','Away from engines, galleys and lavatories','Near the main door','Exit rows or first row of a cabin','Aisle, about 2–5 rows from a lavatory: short walk, no queue or flush noise','Aisle, near the door and lavatory, smoother over the wing, never an exit row (not allowed for seniors)','Two seats side by side in one block, no stranger between (3-3 jets need a second seat in the row)','Bassinet rows or near a lavatory, never an exit row (lap infants are not allowed there). Most narrow-body jets have no bassinet; request one from the airline in advance'],fit:'Good for',fitNone:'No standout',lgRec:['Recommended','Fair','Faded = not recommended'],
  lg:['Selected','Wing rows','Window','Exit row'],cams:['Overview','Top','Side'],load:'Loading 3D…',fail:'3D is not available on this device; use the 2D map.',
@@ -387,6 +392,7 @@ function selfCheck(){
   console.assert(f(5,'A').wing==='front'&&f(14,'A').wing==='over'&&f(25,'A').wing==='behind','wing');
   const t=PLANES['tg-a321n'];console.assert(!t.byN.get(57).slots.includes('A')&&seatFacts(t,57,'K').window&&!seatFacts(t,57,'H').window&&seatFacts(t,12,'J').window&&seatFacts(t,12,'B').side==='left','slots');
   const w=seatFacts(PLANES['tg-789'],40,'E');console.assert(w.side==='center'&&!w.window);
+  const k=PLANES['ak-a321n'];console.assert(seatFacts(k,30,'A').nw&&seatFacts(k,19,'A').nr&&!seatFacts(k,19,'C').nr&&seatFacts(k,4,'F').mw&&!k.exits.includes(30)&&seatFacts(a,12,'B').nr,'flags');
   const sa=(r,c)=>scores(a,r,c);
   console.assert(sa(12,'C').elder===0&&sa(12,'A').pair===1&&sa(5,'B').lav===0&&sa(5,'B').pair===1,'a320 persona');
   const w2=PLANES['tg-789'];console.assert(scores(w2,12,'E').pair===2&&scores(w2,12,'A').pair===0&&scores(w2,40,'E').pair===1,'787 pairs');
@@ -423,14 +429,14 @@ const typeOf=f=>f.window?'window':f.aisle?'aisle':'middle';
 
 function info(){
   const p=P(),t=T[lang],f=seatFacts(p,row,col),type=typeOf(f);
-  const view=!f.window?(f.side==='center'?t.noWinC:t.noWin+' '+(p.high?t.high:t.vf[f.wing])):p.high?t.high:t.vf[f.wing];
+  const view=f.nw?t.noWinF:!f.window?(f.side==='center'?t.noWinC:t.noWin+' '+(p.high?t.high:t.vf[f.wing])):p.high?t.high:t.vf[f.wing];
   const n=[];if(f.cls!=='Y')n.push(t.premium);n.push(t[{window:'winP',aisle:'aisleP',middle:'midP'}[type]]);
   const nearWing=f.wing==='over'||f.wing==='edge';
   n.push(nearWing?t.sWing:f.wing==='behind'?t.sBack:t.sFront);
   if(nearWing||(f.wing==='behind'&&f.x<p.wx[1]+3))n.push(t.noise);
   if(f.door<.2)n.push(t.fast);else if(f.door>.65)n.push(t.slow);
   if(f.exit)n.push(t.exit);if(f.bulk&&!f.exit&&f.cls==='Y')n.push(t.bulk);
-  if(f.last||f.beforeExit)n.push(t.recline);if(f.galley)n.push(t.toilet);
+  if(f.last||f.beforeExit||f.nr)n.push(t.recline);if(f.nw)n.push(t.noWinF);if(f.mw)n.push(t.misal);if(f.galley)n.push(t.toilet);
   const sc=scores(p,row,col),fit=MODES.slice(1).filter(m=>sc[m]===2).map(m=>t.modes[MODES.indexOf(m)]).join(' · ')||t.fitNone;
   const v=nearWing?'warn':'ok',pinned=pins.some(q=>q.k===key&&q.r===row&&q.c===col);
   $('#info').innerHTML=`<div class="ih"><div class="code" aria-label="${t.seat} ${row}${col}">${row}${col}</div><div>
@@ -460,8 +466,8 @@ function cabin(){
       if(ch==='|'){const s=shown?'':Rw.n;shown=true;return `<span class="aisle" aria-hidden="true">${s}</span>`}
       if(ch==='_')return '<span class="seat ghost" aria-hidden="true"></span>';
       const f=seatFacts(p,Rw.n,ch),sc=combo(scores(p,Rw.n,ch));
-      const cl=(f.window?(f.side==='left'?' wl':' wr'):'')+(sc>=0?' s'+sc:'')+(pins.some(q=>q.k===key&&q.r===Rw.n&&q.c===ch)?' pin':'');
-      return `<button class="seat${cl}" data-r="${Rw.n}" data-c="${ch}" aria-label="${t.seat} ${Rw.n}${ch}${sc>=0?' · '+t.lv[sc]:''}" aria-pressed="false">${ch}</button>`;
+      const cl=(f.window?(f.side==='left'?' wl':' wr'):'')+(sc>=0?' s'+sc:'')+(f.nr||f.nw||f.mw?' wn':'')+(pins.some(q=>q.k===key&&q.r===Rw.n&&q.c===ch)?' pin':'');
+      return `<button class="seat${cl}" data-r="${Rw.n}" data-c="${ch}" aria-label="${t.seat} ${Rw.n}${ch}${sc>=0?' · '+t.lv[sc]:''}${f.nr||f.nw||f.mw?' · '+flagTxt(f,t):''}" aria-pressed="false">${ch}</button>`;
     }).join('')+'</div>';
     if(ls>0)h+=lm;
   }
@@ -469,6 +475,7 @@ function cabin(){
   $('#cabin').classList.toggle('rec',sel.length>0);
   legend();
 }
+const flagTxt=(f,t)=>[f.nr&&t.fNr,f.nw&&t.fNw,f.mw&&t.fMw].filter(Boolean).join(', ');
 function legend(){
   const t=T[lang],mh=sel.map(m=>`<b>${t.modes[MODES.indexOf(m)]}:</b> ${t.mh[MODES.indexOf(m)]}`).join('<br>');
   const sw=!sel.length?['background:var(--acc)','background:var(--wing)','background:var(--seat);box-shadow:inset 3px 0 0 var(--pri)','background:var(--acc-ink);height:3px']:['background:var(--ok-bg);border:2px solid var(--ok)','background:var(--seat)','background:var(--seat);opacity:.38'];
@@ -492,7 +499,7 @@ function cmp(){
   el.style.display='block';
   const cells=pins.map(q=>{const p=PLANES[q.k],f=seatFacts(p,q.r,q.c),s=scores(p,q.r,q.c);
     const lv=v=>`<span class="lv lv${v}"><i aria-hidden="true"></i>${t.lv[v]}</span>`;
-    return {c:[`${p.air}<br>${p.name}`,`${t.cls[f.cls]}<br>${t[typeOf(f)]}`,t.wf[f.wing],lv(s.view),lv(s.quiet),lv(s.fast),lv(s.leg),lv(s.kid)],n:[0,0,0,s.view,s.quiet,s.fast,s.leg,s.kid]}});
+    return {c:[`${p.air}<br>${p.name}`,`${t.cls[f.cls]}<br>${t[typeOf(f)]}`,t.wf[f.wing],flagTxt(f,t)||'—',lv(s.view),lv(s.quiet),lv(s.fast),lv(s.leg),lv(s.kid)],n:[0,0,0,0,s.view,s.quiet,s.fast,s.leg,s.kid]}});
   // with two seats, mark the better one per row (text label stays, so colour is not the only cue)
   const best=(j,i)=>cells.length===2&&j>2&&cells[i].n[j]>cells[1-i].n[j];
   el.innerHTML=`<details data-k="cmp"${isOpen('cmp')?' open':''}><summary><div>${t.cmpT} (${pins.length})</div></summary><table><thead><tr><td></td>${pins.map((q,i)=>`<th scope="col">${q.r}${q.c}<button class="x" data-rm="${i}" aria-label="${t.rm} ${q.r}${q.c}">✕</button></th>`).join('')}</tr></thead><tbody>`+
@@ -858,7 +865,7 @@ function render(){
   skin.visible=seats.visible=marker.visible=!win;if(tags)tags.visible=!win;
   model.getObjectByName('catch').visible=!win;world.visible=win;
   scene.fog=win?new THREE.Fog(skyMat.uniforms.hor.value,500,2800):null;
-  const f=win&&seatFacts(p,row,col),inside=win&&!f.window;
+  const f=win&&seatFacts(p,row,col),inside=win&&(!f.window||f.nw);
   setCabin(inside,p);$('#mini').hidden=!win;if(win)miniPlan();if(cab)cab.visible=inside;if(furn)furn.visible=!win||inside;
   $('#frame').style.display=win&&!inside?'block':'none';
   if(win){

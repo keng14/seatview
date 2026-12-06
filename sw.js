@@ -1,6 +1,6 @@
 // Pages: network first so updates show up, cache as offline fallback.
 // Everything else (icons, three.js, fonts): cache first, filled on first use.
-const CACHE = 'seatview-v3';
+const CACHE = 'seatview-v4';
 const SHELL = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png'];
 const CDN = ['https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js'];
 
