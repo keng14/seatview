@@ -73,7 +73,7 @@ label.ac{display:block;font-size:14px;font-weight:600;color:var(--mute);margin-b
 #play{display:none}
 #hint{font-size:14px;color:var(--mute);margin:8px 2px 0}#hint:empty{display:none}
 </style>
-<div id="stage"><canvas id="gl" aria-label="3D"></canvas><div id="frame"><i></i></div>
+<div id="stage"><canvas id="gl" aria-label="3D"></canvas><div id="frame"><i></i></div><div id="mini" role="img" hidden></div>
 <div class="ctl cams" role="group"></div>
 <div class="ctl zoom"><button id="play" aria-label="pause">❚❚</button><button id="zin" aria-label="zoom in">＋</button><button id="zout" aria-label="zoom out">－</button></div>
 <div id="load" data-t="load">กำลังโหลด 3D…</div></div>
@@ -146,6 +146,12 @@ label.ac{display:block;font-size:14px;font-weight:600;color:var(--mute);margin-b
 .seat[aria-pressed=true]{background:var(--acc)!important;color:var(--on-acc)!important;opacity:1!important;box-shadow:0 0 0 3px color-mix(in srgb,var(--acc) 35%,transparent)}
 .aisle{flex:0 0 18px;text-align:center;font-size:12px;color:var(--mute);font-variant-numeric:tabular-nums}
 .mark{text-align:center;font-size:13px;color:var(--mute);padding:4px}.mark.exit{color:var(--acc-ink);font-weight:700}
+.mini-wrap,#mini{position:absolute;left:8px;right:8px;top:8px;pointer-events:none}
+#mini{background:color-mix(in srgb,var(--card) 86%,transparent);border-radius:12px;padding:4px 6px;backdrop-filter:blur(6px);box-shadow:0 2px 10px rgba(8,15,35,.25)}
+#mini[hidden]{display:none}#mini svg{display:block;width:100%;height:auto}
+#mini .b{fill:var(--card);stroke:var(--mute);stroke-width:.8}#mini .w{fill:var(--wing);stroke:var(--wing-ink);stroke-width:.6}
+#mini .s{fill:var(--seat);stroke:var(--line);stroke-width:.3}#mini .p{fill:var(--pri)}#mini .x{stroke:var(--ok);stroke-width:1.6}
+#mini .me{fill:var(--acc);stroke:#fff;stroke-width:1}#mini text{font:700 10px Anuphan,system-ui,sans-serif;fill:var(--ink);paint-order:stroke;stroke:var(--card);stroke-width:2.5px}
 .mark svg{width:16px;height:16px;vertical-align:-3px;margin:0 3px}.mark.exit{color:var(--ok);background:var(--ok-bg);border-radius:8px}.mark.lav{color:var(--ink);font-weight:600}.legend svg{width:16px;height:16px}.legend .ex{color:var(--ok)}
 .mark.cls{font-weight:700;color:var(--pri);padding-top:10px}
 .foot{font-size:13px;color:var(--mute);margin-top:14px}
@@ -827,6 +833,24 @@ function setCabin(on,p,s){
   cab.add(makeSeats(cells,fy,R,false),binGroup(p,true));
   model.add(cab);
 }
+// Horizontal mini plan (nose left, aircraft's left side at the bottom, like the top-down 3D view): wings, exits, your seat
+let miniKey='';
+function miniPlan(){
+  const p=P(),k=key+row+col+lang+pins.map(q=>q.k+q.r+q.c);if(k===miniKey)return;miniKey=k;
+  const rows=p.rows,x0=rows[0].x-2.5,x1=rows.at(-1).x+2.5,W=300,sx=x=>6+(x-x0)/(x1-x0)*(W-12),cy=32,H=64,R=p.r;
+  const sw=Math.min(5,(W-12)/rows.length*.72),sy=z=>cy+z/R*10;
+  let g=`<svg viewBox="0 0 ${W} ${H}" aria-hidden="true">`;
+  const a=sx(p.wx[0]),b=sx(p.wx[1]),sweep=(b-a)*.9;
+  [-1,1].forEach(d=>g+=`<path class="w" d="M${a},${cy+d*11} L${b},${cy+d*11} L${b+sweep*.5},${cy+d*29} L${a+sweep*.5},${cy+d*29}Z"/>`);
+  g+=`<rect class="b" x="6" y="${cy-12}" width="${W-12}" height="24" rx="12"/>`;
+  for(const n of p.exits){const r=p.byN.get(n);if(r.x>=p.wx[0]&&r.x<=p.wx[1])[-1,1].forEach(d=>g+=`<line class="x" x1="${sx(r.x)-3}" x2="${sx(r.x)+3}" y1="${cy+d*12}" y2="${cy+d*12}"/>`)}
+  for(const r of rows){const ls=lavSide(p,r);if(ls)g+=`<rect class="s" x="${sx(r.x+ls*(PITCH[r.cls]/2+.7))-2.5}" y="${cy-4}" width="5" height="8" rx="1"/>`;
+    for(const c of r.slots){if(c==='|'||c==='_')continue;const me=r.n===row&&c===col,pin=pins.some(q=>q.k===key&&q.r===r.n&&q.c===c);
+      if(me)continue;g+=`<rect class="${pin?'p':'s'}" x="${sx(r.x)-sw/2}" y="${sy(zOf(r.n,c))-1.4}" width="${sw}" height="2.8" rx=".8"/>`}}
+  const m=p.byN.get(row),mx=sx(m.x),my=sy(zOf(row,col));
+  g+=`<rect class="me" x="${mx-3.6}" y="${my-3.6}" width="7.2" height="7.2" rx="2"/><text x="${Math.min(Math.max(mx,18),W-18)}" y="10" text-anchor="middle">${row}${col}</text></svg>`;
+  const e=$('#mini');e.innerHTML=g;e.setAttribute('aria-label',`${T[lang].seat} ${row}${col}`);
+}
 function render(){
   const el=$('#stage'),w=el.clientWidth,h=el.clientHeight,p=P(),win=tab==='win';
   if(!w)return;
@@ -835,7 +859,7 @@ function render(){
   model.getObjectByName('catch').visible=!win;world.visible=win;
   scene.fog=win?new THREE.Fog(skyMat.uniforms.hor.value,500,2800):null;
   const f=win&&seatFacts(p,row,col),inside=win&&!f.window;
-  setCabin(inside,p);if(cab)cab.visible=inside;if(furn)furn.visible=!win||inside;
+  setCabin(inside,p);$('#mini').hidden=!win;if(win)miniPlan();if(cab)cab.visible=inside;if(furn)furn.visible=!win||inside;
   $('#frame').style.display=win&&!inside?'block':'none';
   if(win){
     const s=f.side==='right'?-1:f.side==='left'?1:(zOf(row,col)>=0?1:-1);
