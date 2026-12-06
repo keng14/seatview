@@ -977,17 +977,21 @@ $('#zin').onclick=()=>zoom(.8);$('#zout').onclick=()=>zoom(1.25);
 $('#gl').addEventListener('wheel',e=>{e.preventDefault();if(renderer)zoom(Math.exp(clamp(e.deltaY,-100,100)*.0015))},{passive:false});
 $('#play').onclick=()=>{playing=!playing;$('#play').textContent=playing?'❚❚':'▶';$('#play').setAttribute('aria-label',playing?'pause':'play');draw()};
 let last=null,moved=0;
-const gl=$('#gl');
-gl.onpointerdown=e=>{last=[e.clientX,e.clientY];moved=0;gl.setPointerCapture(e.pointerId)};
+const gl=$('#gl'),ptrs=new Map();let pinch=0;
+const span=()=>{const [a,b]=[...ptrs.values()];return Math.hypot(a[0]-b[0],a[1]-b[1])||1};
+gl.onpointerdown=e=>{ptrs.set(e.pointerId,[e.clientX,e.clientY]);if(ptrs.size===2){pinch=span();moved=99;last=null}else{last=[e.clientX,e.clientY];moved=0}gl.setPointerCapture(e.pointerId)};
 gl.onpointermove=e=>{
+  if(ptrs.has(e.pointerId))ptrs.set(e.pointerId,[e.clientX,e.clientY]);
+  // two fingers: spreading apart zooms in, pinching zooms out
+  if(ptrs.size===2){const d=span();if(renderer)zoom(pinch/d);pinch=d;return}
   if(!last)return;const dx=e.clientX-last[0],dy=e.clientY-last[1];last=[e.clientX,e.clientY];moved+=Math.abs(dx)+Math.abs(dy);
   if(tab==='win'){const s=seatFacts(P(),row,col).side==='right'?-1:1;look.yaw=clamp(look.yaw+s*dx*.005,-1.4,1.4);look.pitch=clamp(look.pitch+dy*.004,-1,.6)}
   else{tween=null;orbit.a+=dx*.008;orbit.b=clamp(orbit.b+dy*.006,-.2,1.55);$$('[data-cam]').forEach(x=>x.setAttribute('aria-pressed',false))}
   draw();
 };
-gl.onpointercancel=()=>last=null;
+gl.onpointercancel=e=>{ptrs.delete(e.pointerId);last=null};
 gl.onpointerup=e=>{
-  last=null;if(tab!=='3d'||moved>6||!renderer)return;
+  ptrs.delete(e.pointerId);last=null;if(tab!=='3d'||moved>6||!renderer)return;
   const r=gl.getBoundingClientRect(),ray=new THREE.Raycaster();
   ray.setFromCamera({x:(e.clientX-r.left)/r.width*2-1,y:-(e.clientY-r.top)/r.height*2+1},camera);
   const hit=ray.intersectObject(seats,true)[0];if(hit)return select(...seatList[hit.instanceId],true);
