@@ -410,6 +410,7 @@ const ICON={ok:'<path d="M20 6 9 17l-5-5"/>',warn:'<path d="M12 9v4M12 17h.01M10
  pin:'<path d="M12 17v5M9 10.8V4h6v6.8l3 3.2H6z"/>',share:'<path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8M16 6l-4-4-4 4M12 2v13"/>',sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>'};
 const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const MODES=['none','view','quiet','fast','leg','lav','elder','pair','kid'];
+const AIRN=p=>lang==='en'?p.air.replace(/^.*\/\s*/,''):p.air.replace(/\s*\/.*$/,''),NM=p=>p.name.replace(/\(([^()\/]*)\/\s*([^()]*)\)/,(m,a,b)=>'('+(lang==='en'?b:a.trim())+')');
 let lang='th',key='ak-a320',row=14,col='A',tab='plan',sel=[],pins=[];
 let sunCfg={from:'BKK',to:'SIN',time:'17:00',date:new Date().toISOString().slice(0,10)},R=null,tl=.5;
 const store=(k,v)=>{try{localStorage[k]=JSON.stringify(v)}catch(e){}},load=k=>{try{return JSON.parse(localStorage[k]||'null')}catch(e){return null}};
@@ -440,7 +441,7 @@ function info(){
   const v=nearWing?'warn':'ok',pinned=pins.some(q=>q.k===key&&q.r===row&&q.c===col);
   $('#info').innerHTML=`<div class="ih"><div class="code" aria-label="${t.seat} ${row}${col}">${row}${col}</div><div>
   <span class="verdict ${v}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[v]}</svg>${t.wf[f.wing]}</span>
-  <div class="meta">${t.cls[f.cls]} · ${t[type]} · ${t[f.side]}</div><div class="meta">${p.air} ${p.name}</div><div class="meta"><b>${t.fit}:</b> ${fit}</div></div></div>
+  <div class="meta">${t.cls[f.cls]} · ${t[type]} · ${t[f.side]}</div><div class="meta">${AIRN(p)} ${NM(p)}</div><div class="meta"><b>${t.fit}:</b> ${fit}</div></div></div>
   <details class="more" data-k="info"${isOpen('info')?' open':''}><summary><div>${t.more}<small>${n.length} ${t.items}</small></div></summary>
   <p class="view"><b>${t.viewL}</b>${view}</p><ul class="facts">${n.map(x=>`<li>${x}</li>`).join('')}</ul></details>
   <div class="nav"><button data-d="-1">↑ ${t.prev}</button><button data-d="1">↓ ${t.next}</button><button data-s="l">← ${t.pl}</button><button data-s="r">${t.pr} →</button></div>
@@ -498,7 +499,7 @@ function cmp(){
   el.style.display='block';
   const cells=pins.map(q=>{const p=PLANES[q.k],f=seatFacts(p,q.r,q.c),s=scores(p,q.r,q.c);
     const lv=v=>`<span class="lv lv${v}"><i aria-hidden="true"></i>${t.lv[v]}</span>`;
-    return {c:[`${p.air}<br>${p.name}`,`${t.cls[f.cls]}<br>${t[typeOf(f)]}`,t.wf[f.wing],flagTxt(f,t)||'—',lv(s.view),lv(s.quiet),lv(s.fast),lv(s.leg),lv(s.kid)],n:[0,0,0,0,s.view,s.quiet,s.fast,s.leg,s.kid]}});
+    return {c:[`${AIRN(p)}<br>${NM(p)}`,`${t.cls[f.cls]}<br>${t[typeOf(f)]}`,t.wf[f.wing],flagTxt(f,t)||'—',lv(s.view),lv(s.quiet),lv(s.fast),lv(s.leg),lv(s.kid)],n:[0,0,0,0,s.view,s.quiet,s.fast,s.leg,s.kid]}});
   // with two seats, mark the better one per row (text label stays, so colour is not the only cue)
   const best=(j,i)=>cells.length===2&&j>2&&cells[i].n[j]>cells[1-i].n[j];
   el.innerHTML=`<details data-k="cmp"${isOpen('cmp')?' open':''}><summary><div>${t.cmpT} (${pins.length})</div></summary><table><thead><tr><td></td>${pins.map((q,i)=>`<th scope="col">${q.r}${q.c}<button class="x" data-rm="${i}" aria-label="${t.rm} ${q.r}${q.c}">✕</button></th>`).join('')}</tr></thead><tbody>`+
@@ -900,11 +901,11 @@ function setTab(v){
   info();draw();
 }
 function setLang(){
-  const t=T[lang];document.documentElement.lang=lang;$('#lang span').textContent=lang==='th'?'EN':'ไทย';
+  const t=T[lang];document.documentElement.lang=lang;document.title=lang==='en'?'Which seat? — airplane seat guide 2D/3D':'นั่งตรงไหนดี — ดูที่นั่งเครื่องบิน 2D/3D';$('#lang span').textContent=lang==='th'?'EN':'TH';
   $$('[data-t]').forEach(e=>e.textContent=t[e.dataset.t]);$$('[data-t-aria]').forEach(e=>e.setAttribute('aria-label',t[e.dataset.tAria]));$('#foot').textContent=t.foot;
   $('.cams').innerHTML=t.cams.map((c,i)=>`<button data-cam="${i}" aria-pressed="false">${c}</button>`).join('');
   $('#modes').innerHTML=t.modes.map((m,i)=>`<button data-m="${MODES[i]}" aria-pressed="${i?sel.includes(MODES[i]):!sel.length}">${m}</button>`).join('');
-  const groups={};for(const [k,p] of Object.entries(PLANES))(groups[p.air]=groups[p.air]||[]).push(`<option value="${k}">${p.name} · ${p.seats}</option>`);
+  const groups={};for(const [k,p] of Object.entries(PLANES))(groups[AIRN(p)]=groups[AIRN(p)]||[]).push(`<option value="${k}">${NM(p)} · ${p.seats}</option>`);
   $('#plane').innerHTML=Object.entries(groups).map(([a,o])=>`<optgroup label="${a}">${o.join('')}</optgroup>`).join('');$('#plane').value=key;
   sunForm();cmp();
 }
@@ -944,7 +945,7 @@ async function seatImage(){
   g.textAlign='left';g.textBaseline='alphabetic';g.fillStyle='#fff';
   g.font=`700 44px ${F}`;g.fillText(t.wf[f.wing],pad+230,110);
   g.font=`500 32px ${F}`;g.fillText(`${t.cls[f.cls]} · ${t[typeOf(f)]} · ${t[f.side]}`,pad+230,160);
-  g.fillText(`${p.air} ${p.name}`.slice(0,48),pad+230,205);
+  g.fillText(`${AIRN(p)} ${NM(p)}`.slice(0,48),pad+230,205);
   const fit=MODES.slice(1).filter(m=>sc[m]===2).map(m=>t.modes[MODES.indexOf(m)]).join(' · ')||t.fitNone;
   g.font=`500 28px ${F}`;g.fillStyle='#DBEAFE';g.fillText(`${t.fit}: ${fit}`.slice(0,60),pad+230,250);
   const cw=Math.min(52,(W-2*pad-60)/cols),x0=(W-cw*cols)/2,y0=top;
@@ -967,7 +968,7 @@ async function shareImg(btn){
     const blob=await seatImage(),file=new File([blob],`seat-${key}-${row}${col}.png`,{type:'image/png'}),t=T[lang];
     try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:`${t.seat} ${row}${col}`});return}}
     catch(e){if(e.name==='AbortError')return}
-    const u=URL.createObjectURL(blob),d=$('#imgDlg');d.querySelector('img').src=u;d.querySelector('img').alt=`${t.seat} ${row}${col} · ${P().name}`;
+    const u=URL.createObjectURL(blob),d=$('#imgDlg');d.querySelector('img').src=u;d.querySelector('img').alt=`${t.seat} ${row}${col} · ${NM(P())}`;
     $('#imgSave').href=u;$('#imgSave').download=file.name;$('#imgSave').style.display=framed?'none':'';d.showModal();
   }finally{btn.disabled=false}
 }
