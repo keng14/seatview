@@ -47,19 +47,19 @@ label.ac{display:block;font-size:14px;font-weight:600;color:var(--mute);margin-b
 .tabs button{border:0;background:transparent;display:flex;gap:6px;justify-content:center;align-items:center;font-weight:600;font-size:15px;padding:4px 6px}
 .tabs button[aria-selected=true]{background:var(--card);color:var(--pri);box-shadow:var(--shadow)}
 </style>
-<header>
+<div class="hero"><header>
 <div class="logo" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/></svg></div>
 <div><h1 data-t="title">นั่งตรงไหนดี</h1><p data-t="sub">เลือกที่นั่ง ดูวิว เช็กว่าติดปีกไหม</p></div>
 <button id="help" aria-label="?" data-t-aria="help"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 2.5-3 4.5M12 17.5h.01"/></svg></button>
 <button id="lang" aria-label="Switch language"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/></svg><span>EN</span></button>
 </header>
 <label class="ac" for="plane" data-t="ac">สายการบินและรุ่นเครื่องบิน</label>
-<select id="plane"></select>
-<div class="tabs" role="tablist">
+<select id="plane"></select></div>
+<div class="dock"><button id="peek" hidden></button><div class="tabs" role="tablist">
 <button role="tab" data-tab="plan"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18M15 3v18"/></svg><span data-t="plan">ผัง 2D</span></button>
 <button role="tab" data-tab="3d"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16ZM3.3 7 12 12l8.7-5M12 22V12"/></svg><span data-t="three">3D</span></button>
 <button role="tab" data-tab="win"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="6"/><path d="M6 13h12"/></svg><span data-t="win">วิว + แดด</span></button>
-</div>
+</div></div>
 
 <style>
 #stage{display:none;position:relative;height:clamp(240px,52svh,420px);border-radius:20px;overflow:hidden;background:linear-gradient(#3d7fd1,#a9cdf2 70%,#e3effb);box-shadow:var(--shadow)}
@@ -125,6 +125,7 @@ label.ac{display:block;font-size:14px;font-weight:600;color:var(--mute);margin-b
 .lv2 i{background:var(--ok)}.lv1 i{background:var(--warn)}.lv0 i{background:var(--mute);opacity:.5}
 </style>
 <section id="cmp" class="card" aria-live="polite"></section>
+<div class="foldbar"><button id="fold"></button></div>
 
 <style>
 .modes{display:flex;gap:6px;overflow-x:auto;margin:16px 0 4px;padding-bottom:4px}
@@ -169,11 +170,51 @@ label.ac{display:block;font-size:14px;font-weight:600;color:var(--mute);margin-b
 }
 @media (max-width:360px){.seat{font-size:11px;min-width:23px}.aisle{flex-basis:14px}.row{gap:2px}}
 </style>
-<div class="modes" role="group" id="modes" aria-describedby="modeHint"></div><p class="mut mhint" id="modeHint" data-t="modeHint">เลือกได้หลายข้อ ระบบรวมคะแนนให้</p>
-<details id="mapBox" data-k="map"><summary><div data-t="map">ผังที่นั่งทั้งลำ</div></summary>
-<div class="legend" id="legend"></div>
+<style>
+/* phone-first shell: full-bleed hero, floating bottom bar in thumb reach, every block collapsible */
+body{padding-top:0;padding-bottom:calc(env(safe-area-inset-bottom) + 150px)}
+.hero{margin:0 calc(50% - 50vw);padding:calc(env(safe-area-inset-top) + 6px) max(16px,calc(50vw - 304px)) 40px;color:#fff;background:radial-gradient(120% 140% at 90% 0,#3B82F6 0,transparent 55%),linear-gradient(150deg,#0B1B45,#1E3A8A 65%,#2F5FD0);border-radius:0 0 28px 28px}
+.hero header{padding:10px 0 14px}.hero header p{color:#D3E0FF}.hero .logo{background:rgba(255,255,255,.16);color:#fff}.hero header>div:nth-child(2){min-width:0}.hero header p{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px}
+.hero button{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.3);color:#fff}.hero label.ac{color:#D3E0FF}
+.hero #lang span{display:inline!important}.hero #lang svg{display:none}#lang{min-width:44px;justify-content:center}
+#plane{appearance:none;-webkit-appearance:none;min-height:52px;border:0;border-radius:16px;font-size:17px;padding:0 44px 0 16px;color:var(--ink);background:var(--card) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2364748b' stroke-width='2.5' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 14px center/20px;box-shadow:0 8px 24px rgba(8,15,35,.25)}
+#info,#stage{margin-top:-24px;position:relative}#stage~#info{margin-top:12px}body[data-tab=plan] #stage~#info{margin-top:-24px}
+body[data-tab=win] #mini{margin-top:-24px;position:relative;margin-bottom:8px}
+#stage{height:clamp(300px,calc(100svh - 330px),620px);border-radius:24px}body[data-tab=win] #stage{margin-top:0;height:clamp(280px,calc(100svh - 440px),560px)}
+.card{border-radius:22px;padding:14px 16px}details.card{padding:4px 16px}details.card[open]{padding-bottom:16px}
+summary{min-height:52px!important}#sun{padding:4px 16px}#sun details[open]{padding-bottom:12px}
+.dock{position:fixed;z-index:8;left:0;right:0;bottom:calc(10px + env(safe-area-inset-bottom));width:min(calc(100vw - 24px),480px);margin:auto;display:grid;gap:8px}
+.tabs{position:static;margin:0;padding:5px;border-radius:22px;background:color-mix(in srgb,var(--card) 88%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);box-shadow:0 10px 32px rgba(8,15,35,.22)}
+.tabs button{flex-direction:column;gap:1px;min-height:54px;border-radius:17px;font-size:13px;color:var(--mute)}.tabs button svg{display:block!important;width:22px;height:22px}
+.tabs button[aria-selected=true]{background:var(--pri);color:var(--on-pri);box-shadow:none}
+#peek{display:flex;align-items:center;gap:10px;background:var(--ink);color:var(--bg);border:0;border-radius:16px;min-height:48px;padding:0 14px 0 6px;text-align:left;font-size:14px;box-shadow:0 8px 24px rgba(8,15,35,.25);animation:pop .2s}
+#peek[hidden]{display:none}#peek b{background:var(--acc);color:var(--on-acc);border-radius:11px;padding:5px 10px;font-size:16px}#peek span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#toast{bottom:calc(150px + env(safe-area-inset-bottom))}
+.foldbar{display:flex;justify-content:flex-end;margin:4px 0 -8px}.foldbar button{border:0;background:none;color:var(--pri);font-size:14px;font-weight:600;padding:0 6px}
+.code{min-width:64px;height:64px;border-radius:18px;background:linear-gradient(145deg,#FB923C,#EA580C);color:#1A0B02}
+.tools{display:grid;grid-template-columns:1fr;gap:8px;margin-top:10px}.nav{grid-template-columns:repeat(4,1fr)!important;gap:0;margin:0;background:var(--bg);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.nav button,.acts button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;border:0;border-radius:0;background:none;min-height:52px;font-size:12.5px;font-weight:600;color:var(--ink)}
+.nav button+button{border-left:1px solid var(--line)}.acts{grid-template-columns:repeat(3,1fr);margin:0}.acts button{flex-direction:row;gap:6px;min-height:46px;border-radius:14px;background:var(--wing);color:var(--wing-ink);font-size:14px}.acts button[data-a=img]{grid-column:auto}
+.sc{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:6px 0 10px;text-align:center}.sc div{background:var(--bg);border-radius:12px;padding:8px 2px}.sc span{display:block;font-size:12.5px;color:var(--mute)}.sc b{font-size:13px}
+.sc i{display:block;height:5px;border-radius:3px;margin:5px 10px;background:linear-gradient(90deg,var(--c) var(--w),var(--line) var(--w))}.sc .b0{--c:var(--mute);--w:18%}.sc .b1{--c:var(--warn);--w:55%}.sc .b2{--c:var(--ok);--w:100%}
+.modes{flex-wrap:wrap;overflow:visible;gap:8px;margin:2px 0 8px;padding:0}.modes button{min-height:44px}
+.mhint:empty{display:none}#modeWhy{margin-top:6px}
+.lgd{margin-bottom:8px;border-radius:14px;background:var(--bg);padding:0 12px}.lgd summary{min-height:44px!important;font-weight:600;font-size:14px}.lgd .legend{margin:0;padding-bottom:12px}
+#cabin{border-radius:90px 90px 26px 26px;padding:26px 8px 12px;background:var(--bg);box-shadow:inset 0 0 0 4px var(--card)}
+.zone{margin:6px 0;border-radius:16px;background:var(--card);border:1px solid var(--line);padding:0 4px}.zone[open]{padding-bottom:8px}.zone summary{padding:4px 8px;font-size:15px}.zone summary small{font-size:13px}.zone summary small b{color:var(--ok)}.zone summary svg{width:18px;height:18px;color:var(--mute)}
+#frame i{border-radius:44%/32%}
+#intro li i{border-radius:12px;width:38px;height:38px;font-size:17px;background:linear-gradient(145deg,#3B82F6,#1E3A8A);color:#fff}#intro .go,#intro #inBack{min-height:50px;border-radius:14px}
+@media (min-width:700px){#stage{height:min(62svh,640px)}}
+@media (max-height:480px){#stage{height:calc(100svh - 80px)}.dock{width:360px}.dock #peek{display:none}.tabs button{flex-direction:row;gap:6px;min-height:44px}} /* phone held sideways */
+@media (max-width:400px){#mapBox{padding-inline:8px}#mapBox>summary{padding:0 8px}#cabin{padding-inline:4px}.zone{padding-inline:2px}}
+@media (max-width:360px){.sc span,.sc b{font-size:12px}.nav button{font-size:12px}}
+</style>
+<details class="card" id="prefBox" data-k="pref"><summary><div><span data-t="prefT"></span><small id="prefSum"></small></div></summary>
+<div class="modes" role="group" id="modes" aria-describedby="modeHint"></div><p class="mut mhint" id="modeHint" data-t="modeHint"></p><p class="mut mhint" id="modeWhy"></p></details>
+<details class="card" id="mapBox" data-k="map"><summary><div><span data-t="map"></span><small data-t="mapHint"></small></div></summary>
+<details class="lgd" data-k="lgd"><summary><div data-t="lgdT"></div></summary><div class="legend" id="legend"></div></details>
 <div id="cabin"></div></details>
-<details class="foot" id="footBox" data-k="foot"><summary><div data-t="note">หมายเหตุข้อมูล</div></summary><p id="foot"></p></details>
+<details class="card foot" id="footBox" data-k="foot"><summary><div data-t="note">หมายเหตุข้อมูล</div></summary><p id="foot"></p></details>
 <div id="toast" role="status" aria-live="polite"></div>
 <dialog id="intro" aria-labelledby="inT">
 <section data-p="0"><div class="logo" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"/></svg></div>
@@ -403,6 +444,10 @@ function selfCheck(){
   const r=route('BKK','SIN',Date.UTC(2026,11,5,1));console.assert(r.km>1350&&r.km<1500&&r.S[0].hdg>150&&r.S[0].hdg<180,'route');
 }
 
+Object.assign(T.th,{prefT:'อยากได้ที่นั่งแบบไหน',prefNone:'แตะเพื่อเลือก แล้วผังจะไฮไลต์ที่นั่งให้',mapHint:'แตะช่วงแถวเพื่อเปิดหรือปิด',lgdT:'ความหมายของสีและสัญลักษณ์',foldAll:'ย่อทุกหัวข้อ',openAll:'เปิดทุกหัวข้อ',rows:'แถว',zone:{front:'หน้าปีก',over:'ช่วงปีก',behind:'หลังปีก'},recN:n=>`แนะนำ ${n} ที่`,ext:'ตัวถัง',pinS:'เทียบ',shareS:'ลิงก์',imgS:'รูปภาพ',
+ g1d:'เลือกสายการบินและรุ่นจากแถบด้านบน',g2t:'บอกว่าอยากได้แบบไหน แล้วแตะที่นั่ง',g2d:'เช่น วิวสวย เงียบ หรือที่วางขา ผังจะไฮไลต์ให้ แตะหัวข้อเพื่อเปิดหรือปิด',g3t:'สลับดู 3D และวิวหน้าต่าง',g3d:'ใช้แถบด้านล่าง ลากเพื่อหมุน ถ่างนิ้วเพื่อซูม แล้วตั้งเส้นทางเพื่อดูว่าแดดอยู่ฝั่งไหน',h3:'ลากเพื่อหมุน ถ่างนิ้วเพื่อซูม แตะที่นั่งเพื่อบินเข้าไปดู'});
+Object.assign(T.en,{prefT:'What matters to you?',prefNone:'Tap to choose; the map highlights matching seats',mapHint:'Tap a row range to open or close it',lgdT:'Colours and symbols',foldAll:'Collapse all',openAll:'Expand all',rows:'Rows',zone:{front:'ahead of wing',over:'over the wing',behind:'behind wing'},recN:n=>`${n} recommended`,ext:'Exterior',pinS:'Compare',shareS:'Link',imgS:'Image',
+ g1d:'Choose the airline and model at the top.',g2t:'Say what matters, then tap a seat',g2d:'Best view, quiet, legroom: the map highlights matches. Tap any heading to open or close it.',g3t:'Switch to 3D and the window view',g3d:'Use the bottom bar. Drag to rotate, pinch to zoom, and set your route to see the sunny side.',h3:'Drag to rotate, pinch to zoom, tap a seat to fly to it'});
 const TEST=location.hash==='#test';
 const $=s=>document.querySelector(s),$$=s=>document.querySelectorAll(s);
 const ICON={ok:'<path d="M20 6 9 17l-5-5"/>',warn:'<path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/>',
@@ -412,15 +457,16 @@ const RM=matchMedia('(prefers-reduced-motion:reduce)').matches;
 const MODES=['none','view','quiet','fast','leg','lav','elder','pair','kid'];
 const AIRN=p=>lang==='en'?p.air.replace(/^.*\/\s*/,''):p.air.replace(/\s*\/.*$/,''),NM=p=>p.name.replace(/\(([^()\/]*)\/\s*([^()]*)\)/,(m,a,b)=>'('+(lang==='en'?b:a.trim())+')');
 let lang='th',key='ak-a320',row=14,col='A',tab='plan',sel=[],pins=[];
-let sunCfg={from:'BKK',to:'SIN',time:'17:00',date:new Date().toISOString().slice(0,10)},R=null,tl=.5;
+let sunCfg={from:'BKK',to:'SIN',time:'10:00',date:new Date().toISOString().slice(0,10)},R=null,tl=.5;
 const store=(k,v)=>{try{localStorage[k]=JSON.stringify(v)}catch(e){}},load=k=>{try{return JSON.parse(localStorage[k]||'null')}catch(e){return null}};
 {const s=load('seat');if(s&&PLANES[s.key]&&PLANES[s.key].byN.has(s.row)){key=s.key;row=s.row;col=s.col;lang=T[s.lang]?s.lang:'th'}
  sel=(load('sel')||[]).filter(m=>MODES.includes(m)&&m!=='none');pins=(load('pins')||[]).filter(q=>PLANES[q.k]&&PLANES[q.k].byN.has(q.r));const c=load('sun');if(c&&AIRPORTS[c.from]&&AIRPORTS[c.to])sunCfg={...sunCfg,from:c.from,to:c.to,time:c.time||sunCfg.time}}
 const P=()=>PLANES[key];
-const OPEN=Object.assign({info:innerWidth>400,sun:innerWidth>400,cmp:true,foot:false,map:true},load('open')||{});
+const OPEN=Object.assign({info:false,sun:true,cmp:true,foot:false,map:true,pref:false,lgd:false},load('open')||{});
 const isOpen=k=>!!OPEN[k];
-document.querySelectorAll('#footBox,#mapBox').forEach(d=>d.open=isOpen(d.dataset.k));
-document.addEventListener('toggle',e=>{const k=e.target.dataset&&e.target.dataset.k;if(k){OPEN[k]=e.target.open;store('open',OPEN)}},true);
+document.querySelectorAll('details[data-k]').forEach(d=>d.open=isOpen(d.dataset.k));
+const zoneOpen=new Set();
+document.addEventListener('toggle',e=>{const k=e.target.dataset&&e.target.dataset.k;if(k){OPEN[k]=e.target.open;store('open',OPEN)}const z=e.target.dataset&&e.target.dataset.z;if(z)zoneOpen[e.target.open?'add':'delete'](z);foldLabel()},true);
 const seatOk=(k,r,c)=>PLANES[k]&&PLANES[k].byN.has(r)&&PLANES[k].byN.get(r).slots.includes(c);
 function fromHash(){const m=/^#([a-z0-9-]+)-(\d+)([A-Z])$/.exec(location.hash);if(m&&seatOk(m[1],+m[2],m[3])){key=m[1];row=+m[2];col=m[3];return true}return false}
 const framed=(()=>{try{return window.top!==window}catch(e){return true}})();
@@ -443,9 +489,10 @@ function info(){
   <span class="verdict ${v}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[v]}</svg>${t.wf[f.wing]}</span>
   <div class="meta">${t.cls[f.cls]} · ${t[type]} · ${t[f.side]}</div><div class="meta">${AIRN(p)} ${NM(p)}</div><div class="meta"><b>${t.fit}:</b> ${fit}</div></div></div>
   <details class="more" data-k="info"${isOpen('info')?' open':''}><summary><div>${t.more}<small>${n.length} ${t.items}</small></div></summary>
-  <p class="view"><b>${t.viewL}</b>${view}</p><ul class="facts">${n.map(x=>`<li>${x}</li>`).join('')}</ul></details>
-  <div class="nav"><button data-d="-1">↑ ${t.prev}</button><button data-d="1">↓ ${t.next}</button><button data-s="l">← ${t.pl}</button><button data-s="r">${t.pr} →</button></div>
-  <div class="acts"><button data-a="pin" aria-pressed="${pinned}"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON.pin}</svg>${pinned?t.pinned:t.pin}</button><button data-a="share"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON.share}</svg>${t.share}</button><button data-a="img"><svg viewBox="0 0 24 24" aria-hidden="true">${ICON.img}</svg>${t.img}</button></div>`;
+  <div class="sc">${['view','quiet','fast','leg'].map((k,i)=>`<div><span>${t.modes[i+1]}</span><i class="b${sc[k]}"></i><b>${t.lv[sc[k]]}</b></div>`).join('')}</div><p class="view"><b>${t.viewL}</b>${view}</p><ul class="facts">${n.map(x=>`<li>${x}</li>`).join('')}</ul></details>
+  <div class="tools"><div class="nav">${[['d="-1"','prev','m6 15 6-6 6 6'],['d="1"','next','m6 9 6 6 6-6'],['s="l"','pl','M5 5v14M19 12H9M13 8l-4 4 4 4'],['s="r"','pr','M19 5v14M5 12h10M11 8l4 4-4 4']].map(([d,k,g])=>`<button data-${d} aria-label="${t[k]}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${g}"/></svg><span>${t[k]}</span></button>`).join('')}</div>
+  <div class="acts">${[['pin','pinS',pinned?t.pinned:t.pin],['share','shareS',t.share],['img','imgS',t.img]].map(([a,k,l])=>`<button data-a="${a}" aria-label="${l}"${a==='pin'?` aria-pressed="${pinned}"`:''}><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[a]}</svg>${t[k]}</button>`).join('')}</div></div>`;
+  $('#peek').innerHTML=`<b>${row}${col}</b><span>${t.wf[f.wing]} · ${t[type]}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg>`;
   $('#hint').textContent=tab==='3d'?t.h3:tab==='win'?(f.window?'':t.hwn)+t.hw:'';
   sunMine();
 }
@@ -455,23 +502,27 @@ const IC_EXIT='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3h6v18h-
 // a lavatory block sits just before or after a row that starts or ends its cabin block; mid-cabin rows have none
 function lavSide(p,Rw){if(!p.lav.includes(Rw.n))return 0;const a=p.rows[Rw.i-1],b=p.rows[Rw.i+1];return !a||a.cls!==Rw.cls?-1:!b||b.cls!==Rw.cls?1:0}
 function cabin(){
-  const p=P(),t=T[lang];let h=`<div class="mark">${t.front}</div>`,pc;
+  const p=P(),t=T[lang];let h=`<div class="mark">${t.front}</div>`,pz='',G=null;
+  // one collapsible block per class and wing zone keeps a 60-row aircraft short; the block with your seat starts open
+  const zoneOf=r=>r.x<p.wx[0]?'front':r.x>p.wx[1]?'behind':'over',flush=()=>{if(!G)return;const a=G.rows[0],b=G.rows.at(-1);
+    h+=`<details class="zone" data-z="${G.z}"${zoneOpen.has(G.z)?' open':''}><summary><div>${t.cls[a.cls]} · ${t.rows} ${a.n}${b.n!==a.n?'–'+b.n:''}<small>${t.zone[zoneOf(a)]}${G.rec?' · <b>'+t.recN(G.rec)+'</b>':''}</small></div>${G.lav?IC_LAV:''}${G.ex?IC_EXIT:''}</summary>${G.h}</details>`;G=null};
+  if(!zoneOpen.size){const r=p.byN.get(row);zoneOpen.add(key+r.cls+zoneOf(r))}
   for(const Rw of p.rows){
-    if(Rw.cls!==pc){h+=`<div class="mark cls">${t.cls[Rw.cls]}</div>`;pc=Rw.cls}
+    const z=key+Rw.cls+zoneOf(Rw);if(z!==pz){flush();G={z,rows:[],h:'',rec:0};pz=z}G.rows.push(Rw);
     const ls=lavSide(p,Rw),lm=`<div class="mark lav">${IC_LAV}${t.lavM}</div>`;
-    if(ls<0)h+=lm;
-    if(p.exits.includes(Rw.n))h+=`<div class="mark exit">${IC_EXIT}${t.exitM}${IC_EXIT.replace('<svg','<svg style="transform:scaleX(-1)"')}</div>`;
+    if(ls)G.lav=1;if(ls<0)G.h+=lm;
+    if(p.exits.includes(Rw.n))G.ex=1,G.h+=`<div class="mark exit">${IC_EXIT}${t.exitM}${IC_EXIT.replace('<svg','<svg style="transform:scaleX(-1)"')}</div>`;
     let shown=false;
-    h+=`<div class="row ${Rw.cls}${Rw.x>=p.wx[0]&&Rw.x<=p.wx[1]?' wing':''}">`+Rw.slots.map(ch=>{
+    G.h+=`<div class="row ${Rw.cls}${Rw.x>=p.wx[0]&&Rw.x<=p.wx[1]?' wing':''}">`+Rw.slots.map(ch=>{
       if(ch==='|'){const s=shown?'':Rw.n;shown=true;return `<span class="aisle" aria-hidden="true">${s}</span>`}
       if(ch==='_')return '<span class="seat ghost" aria-hidden="true"></span>';
-      const f=seatFacts(p,Rw.n,ch),sc=combo(scores(p,Rw.n,ch));
+      const f=seatFacts(p,Rw.n,ch),sc=combo(scores(p,Rw.n,ch));if(sc===2)G.rec++;
       const cl=(f.window?(f.side==='left'?' wl':' wr'):'')+(sc>=0?' s'+sc:'')+(f.nr||f.nw||f.mw?' wn':'')+(pins.some(q=>q.k===key&&q.r===Rw.n&&q.c===ch)?' pin':'');
       return `<button class="seat${cl}" data-r="${Rw.n}" data-c="${ch}" aria-label="${t.seat} ${Rw.n}${ch}${sc>=0?' · '+t.lv[sc]:''}${f.nr||f.nw||f.mw?' · '+flagTxt(f,t):''}" aria-pressed="false">${ch}</button>`;
     }).join('')+'</div>';
-    if(ls>0)h+=lm;
+    if(ls>0)G.h+=lm;
   }
-  $('#cabin').innerHTML=h+`<div class="mark">${t.back}</div>`;
+  flush();$('#cabin').innerHTML=h+`<div class="mark">${t.back}</div>`;
   $('#cabin').classList.toggle('rec',sel.length>0);
   legend();
 }
@@ -479,12 +530,12 @@ const flagTxt=(f,t)=>[f.nr&&t.fNr,f.nw&&t.fNw,f.mw&&t.fMw].filter(Boolean).join(
 function legend(){
   const t=T[lang],mh=sel.map(m=>`<b>${t.modes[MODES.indexOf(m)]}:</b> ${t.mh[MODES.indexOf(m)]}`).join('<br>');
   const sw=!sel.length?['background:var(--acc)','background:var(--wing)','background:var(--seat);box-shadow:inset 3px 0 0 var(--pri)','background:var(--acc-ink);height:3px']:['background:var(--ok-bg);border:2px solid var(--ok)','background:var(--seat)','background:var(--seat);opacity:.38'];
-  $('#legend').innerHTML=(!sel.length?t.lg:t.lgRec).map((l,i)=>`<span><i style="${sw[i]}"></i>${l}</span>`).join('')+`<span>${IC_LAV}${t.lavM}</span><span class="ex">${IC_EXIT}${t.exitM}</span>`+(mh?`<span class="mh">${mh}</span>`:'');
+  $('#legend').innerHTML=(!sel.length?t.lg:t.lgRec).map((l,i)=>`<span><i style="${sw[i]}"></i>${l}</span>`).join('')+`<span>${IC_LAV}${t.lavM}</span><span class="ex">${IC_EXIT}${t.exitM}</span>`; $('#modeWhy').innerHTML=mh;$('#prefSum').textContent=sel.length?sel.map(m=>t.modes[MODES.indexOf(m)]).join(' · '):t.prefNone;
 }
 
 function select(r,c,fly){
   row=r;col=c;
-  $$('.seat[data-r]').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.r===r&&b.dataset.c===c));
+  $$('.seat[data-r]').forEach(b=>{const on=+b.dataset.r===r&&b.dataset.c===c;b.setAttribute('aria-pressed',on);if(on)b.closest('details').open=true});
   info();resetLook();highlight();
   if(tab==='3d'&&fly)flyTo();
   draw();
@@ -572,9 +623,9 @@ function sunAt(){
 }
 
 /* ---------- 3D: x = nose(-) to tail(+), +z = left side ---------- */
-let THREE=null,renderer,scene,camera,sun,hemi,fill,disc,tags,furn,lamps=[],cab=null,cabKey='',model,floor,skin,seats,marker,world,ground,cloudMat,skyMat,wings=[],seatList=[],raf=0,lastT=0,playing=!RM,tween=null,perf=[],low=false,curSun={el:40,rel:60};
-let orbit={a:.7,b:.55,d:1,tx:0,ty:0,tz:0},look={yaw:0,pitch:-.25,fov:75};
-const CAMS=[[.7,.55,1],[Math.PI/2,1.5,1.15],[Math.PI/2,.06,1.4]];
+let THREE=null,renderer,scene,camera,sun,hemi,fill,disc,tags,furn,lamps=[],cab=null,cabKey='',model,floor,skin,seats,marker,world,ground,cloudMat,skyMat,wings=[],seatList=[],raf=0,lastT=0,playing=!RM,tween=null,perf=[],low=false,curSun={el:40,rel:60},air,apron,roof=[],ext=false,litSeat=null;
+let orbit={a:.62,b:.36,d:.8,tx:0,ty:0,tz:0},look={yaw:0,pitch:-.25,fov:75};
+const CAMS=[[.62,.36,.8],[Math.PI,1.5,.88],[Math.PI/2,.07,1.12]];
 const resetLook=()=>look={yaw:0,pitch:-.25,fov:75};
 const C=h=>new THREE.Color(h),mix=(a,b,k)=>a.clone().lerp(b,k),sm=(a,b,v)=>{const x=clamp((v-a)/(b-a),0,1);return x*x*(3-2*x)};
 
@@ -593,7 +644,7 @@ function init3d(){
   const pm=new THREE.PMREMGenerator(renderer);scene.environment=pm.fromScene(env,.02).texture;pm.dispose();
   hemi=new THREE.HemisphereLight(0xdbe9ff,0x5d6b55,.8);scene.add(hemi);
   sun=new THREE.DirectionalLight(0xfff1dc,2.6);sun.castShadow=true;
-  sun.shadow.bias=-.0004;sun.shadow.normalBias=.03;sun.shadow.radius=4;
+  sun.shadow.bias=-.0004;sun.shadow.normalBias=.07;sun.shadow.radius=4;
   // cool fill from the shaded side keeps shadows readable instead of black; no shadow pass, so it costs almost nothing
   fill=new THREE.DirectionalLight(0xbcd2ff,0);scene.add(fill);
   // visible sun in the sky: the window view shows where the glare really comes from
@@ -603,7 +654,7 @@ function init3d(){
   disc.scale.set(520,520,1);disc.renderOrder=-.5;scene.add(disc);
   scene.add(sun,sun.target);setQuality(low);
 
-  world=new THREE.Group();scene.add(world);
+  world=new THREE.Group();air=new THREE.Group();world.add(air);scene.add(world);
   const sky=new THREE.Mesh(new THREE.SphereGeometry(3000,32,16),skyMat);sky.renderOrder=-1;world.add(sky);
   let seed=7;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
   const tex=canvasTex(256,g=>{const cols=['#5f8f4e','#7fa65a','#b7a566','#4f7d57','#8f9a63'];
@@ -613,9 +664,10 @@ function init3d(){
     for(let c=0;c<6;c++){const cx=rnd()*256,cy=rnd()*256,r=10+rnd()*30;for(let i=0;i<220;i++){const a=rnd()*6.28,d=Math.pow(rnd(),1.8)*r;g.fillStyle=rnd()<.8?'#ffcf7a':'#fff4d6';g.fillRect((cx+Math.cos(a)*d+256)%256,(cy+Math.sin(a)*d+256)%256,1.5,1.5)}}
     g.strokeStyle='rgba(255,190,90,.6)';g.lineWidth=1;for(let i=0;i<5;i++){g.beginPath();g.moveTo(rnd()*256,0);g.lineTo(rnd()*256,256);g.stroke()}});
   ground=new THREE.Mesh(new THREE.PlaneGeometry(5000,5000),new THREE.MeshStandardMaterial({map:tex,roughness:1,emissiveMap:lights,emissive:0xffffff,emissiveIntensity:0}));
-  ground.rotation.x=-Math.PI/2;ground.position.y=-160;world.add(ground);
+  ground.rotation.x=-Math.PI/2;ground.position.y=-160;air.add(ground);
   cloudMat=new THREE.SpriteMaterial({map:canvasTex(64,g=>{const rg=g.createRadialGradient(32,32,2,32,32,32);rg.addColorStop(0,'rgba(255,255,255,.95)');rg.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=rg;g.fillRect(0,0,64,64)},true),depthWrite:false});
-  for(let i=0;i<70;i++){const s=new THREE.Sprite(cloudMat),a=i*2.4,d=120+(i*53)%900;s.position.set(Math.cos(a)*d,-60-(i*17)%50,Math.sin(a)*d);s.scale.set(70+(i*31)%90,26,1);s.userData.cloud=1;world.add(s)}
+  for(let i=0;i<70;i++){const s=new THREE.Sprite(cloudMat),a=i*2.4,d=120+(i*53)%900;s.position.set(Math.cos(a)*d,-60-(i*17)%50,Math.sin(a)*d);s.scale.set(70+(i*31)%90,26,1);s.userData.cloud=1;air.add(s)}
+  apron=makeApron();scene.add(apron);
 }
 function canvasTex(n,paint,noRepeat){
   const cv=document.createElement('canvas');cv.width=cv.height=n;paint(cv.getContext('2d'));
@@ -651,6 +703,8 @@ function rbox(){
   const g=new THREE.ExtrudeGeometry(sh,{depth:1-2*b,bevelEnabled:true,bevelSize:b,bevelThickness:b,bevelSegments:2,curveSegments:4});
   g.translate(0,0,-(.5-b));return g;
 }
+let clothTex=null;
+const cloth=()=>clothTex||(clothTex=(()=>{const t=canvasTex(64,g=>{g.fillStyle='#fff';g.fillRect(0,0,64,64);for(let y=0;y<64;y+=4)for(let x=0;x<64;x+=4){g.fillStyle=(x+y)/4%2?'rgba(0,0,0,.16)':'rgba(0,0,0,.03)';g.fillRect(x,y,4,4)}});t.repeat.set(4,4);return t})());
 function makeSeats(cells,fy,R,shadow){
   const g=rbox(),grp=new THREE.Group(),o=new THREE.Object3D(),col=new THREE.Color();
   const parts=[
@@ -658,14 +712,16 @@ function makeSeats(cells,fy,R,shadow){
     ['c',(d,x,z,w)=>[x-.04,d.y,z,d.cd,d.ch,w,0]],
     ['c',(d,x,z,w)=>[x+d.cd/2-.02,d.y+d.ch/2+d.bh/2,z,.11,d.bh,w,-d.t]],
     ['h',(d,x,z,w)=>[x+d.cd/2-.02+Math.sin(d.t)*d.bh*.55,d.y+d.ch/2+d.bh+d.hh*.3,z,.1,d.hh,w*.72,-d.t]],
+    ['w',(d,x,z,w)=>[x+d.cd/2-.035+Math.sin(d.t)*d.bh*.55,d.y+d.ch/2+d.bh+d.hh*.42,z,.1,d.hh*.8,w*.6,-d.t]],
+    ['s',(d,x,z,w)=>[x+d.cd/2+.035+Math.sin(d.t)*d.bh*.45,d.y+d.ch/2+d.bh*.8,z,.03,.17,w*.55,-d.t]],
     ['k',(d,x,z,w)=>[x-.02,d.y+d.ch/2+.14,z-w/2,.36,.05,.05,0]],
     ['k',(d,x,z,w)=>[x-.02,d.y+d.ch/2+.14,z+w/2,.36,.05,.05,0]]];
   for(const [ck,fn] of parts){
-    const im=new THREE.InstancedMesh(g,new THREE.MeshStandardMaterial({color:0xffffff,roughness:.75,metalness:.05}),cells.length);
+    const im=new THREE.InstancedMesh(g,new THREE.MeshStandardMaterial({color:0xffffff,roughness:ck==='s'?.15:ck==='k'?.45:.85,metalness:ck==='k'?.3:0,map:ck==='c'||ck==='h'?cloth():null}),cells.length);
     cells.forEach(([Rw,c],i)=>{const d=SD[Rw.cls]||SD.Y,w=R*1.8/Rw.slots.length*.84,v=fn(d,Rw.x,zOf(Rw.n,c),w);
       o.position.set(v[0],fy+v[1],v[2]);o.rotation.set(0,0,v[6]);o.scale.set(v[3],v[4],v[5]);o.updateMatrix();
-      im.setMatrixAt(i,o.matrix);im.setColorAt(i,col.set(ck==='k'?0x242a38:d[ck]))});
-    im.castShadow=shadow;im.receiveShadow=true;grp.add(im);
+      im.setMatrixAt(i,o.matrix);im.setColorAt(i,col.set({k:0x2a3040,w:0xf1f3f6,s:0x0b0f18}[ck]??d[ck]))});
+    im.userData.tint=ck==='c'||ck==='h';im.castShadow=shadow;im.receiveShadow=true;grp.add(im);
   }
   return grp;
 }
@@ -679,8 +735,7 @@ function binGroup(p,solid){
   return g;
 }
 function furnish(p){
-  const R=p.r,fy=-R*.15-.28,g=new THREE.Group(),rows=p.rows,L=mat(0xdfe5ee,{roughness:.6}),G=mat(0xb9c2cf,{metalness:.4,roughness:.4}),
-    D=mat(0x7c8aa0,{roughness:.5}),X=mat(0x2e9e5b,{roughness:.5}),K=mat(0x2b3445,{roughness:.6});
+  const R=p.r,fy=-R*.15-.28,g=new THREE.Group(),rows=p.rows,L=mat(0xdfe5ee,{roughness:.6}),G=mat(0xb9c2cf,{metalness:.4,roughness:.4}),X=mat(0x2e9e5b,{roughness:.5});
   const cap=z=>Math.min(fy+2.05,Math.sqrt(Math.max(0,R*R-z*z))-.05);
   const blk=(x,dx,z0,z1,m)=>{const h=cap(Math.max(Math.abs(z0),Math.abs(z1)))-fy;if(h<.8)return;
     const o=new THREE.Mesh(new THREE.BoxGeometry(dx,h,z1-z0),m);o.position.set(x,fy+h/2,(z0+z1)/2);o.castShadow=o.receiveShadow=true;g.add(o)};
@@ -689,72 +744,177 @@ function furnish(p){
     const sg=pre?-1:post?1:0;if(!sg)continue;const x=r.x+sg*(PITCH[r.cls]/2+.7);
     [1,-1].forEach(z=>{blk(x,1,z*R*.3,z*R*.8,L);const dr=new THREE.Mesh(new THREE.BoxGeometry(.04,.9,R*.3),X);dr.position.set(x-sg*.52,fy+1.0,z*R*.55);g.add(dr)})}
   // galley across the aisle at each end, leaving a walkway
-  for(const [r,sg] of ends){const lavHere=p.lav.includes(r.n),x=r.x+sg*(PITCH[r.cls]/2+.7+(lavHere?1.05:0)),xd=x;
+  for(const [r,sg] of ends){const lavHere=p.lav.includes(r.n),x=r.x+sg*(PITCH[r.cls]/2+.7+(lavHere?1.05:0));
     [1,-1].forEach(z=>blk(x,.8,z*R*.12,z*R*.8,G));
-    // main door pair beside the galley: passenger door (left) and service door (right)
-    [1,-1].forEach(z=>{const d=new THREE.Mesh(new THREE.BoxGeometry(1,R*.72,.05),D);d.position.set(xd,-R*.05,z*(R+.025));g.add(d);
-      const w=new THREE.Mesh(new THREE.BoxGeometry(.2,.28,.06),K);w.position.set(xd,R*.12,z*(R+.03));g.add(w)})}
-  // overwing exits: small green hatches at the exit rows that sit over the wing
-  for(const n of p.exits){const r=p.byN.get(n);if(r.x<p.wx[0]||r.x>p.wx[1])continue;
-    [1,-1].forEach(z=>{const h=new THREE.Mesh(new THREE.BoxGeometry(.6,.5,.05),X);h.position.set(r.x,R*.02,z*(R+.025));g.add(h)})}
+  }
   // symbols: WC over each lavatory block, EXIT over doors and overwing hatches
   const sym=(t,c,x,y,z)=>{const q=tag(t,c,R,1.5);q.position.set(x,y,z);g.add(q)};
   for(const r of rows){const sg=lavSide(p,r);if(sg)sym('WC','#0E7490',r.x+sg*(PITCH[r.cls]/2+.7),R*.8,0)}
   for(const n of p.exits){const r=p.byN.get(n);if(r.x>=p.wx[0]&&r.x<=p.wx[1])[1,-1].forEach(z=>sym('EXIT','#15803D',r.x,R*.55,z*(R+.1)))}
   g.add(binGroup(p,false));return g;
 }
+/* Aircraft skin: every part is a patch of a parametric surface f(u,v) -> [x,y,z], so doors, windows and paint follow the curve.
+   Normals come from finite differences, which keeps neighbouring patches seamless. */
+function patch(f,u0,u1,v0,v1,nu,nv,m,shadow=true){
+  const pos=[],nor=[],uv=[],ix=[],a=new THREE.Vector3(),b=new THREE.Vector3(),n=new THREE.Vector3(),V=(p,t)=>t.set(p[0],p[1],p[2]),t=new THREE.Vector3();
+  const eu=(u1-u0)*1e-3,ev=(v1-v0)*1e-3;
+  for(let i=0;i<=nu;i++)for(let j=0;j<=nv;j++){
+    const u=u0+(u1-u0)*i/nu,v=v0+(v1-v0)*j/nv,p=f(u,v);pos.push(...p);uv.push(i/nu,j/nv);
+    V(f(u+eu,v),a).sub(V(f(u-eu,v),t));V(f(u,v+ev),b).sub(V(f(u,v-ev),t));n.crossVectors(a,b);
+    if(n.lengthSq()<1e-18)n.set(p[0]<0?-1:1,0,0);n.normalize();nor.push(n.x,n.y,n.z);
+    if(i<nu&&j<nv){const k=i*(nv+1)+j;ix.push(k,k+nv+1,k+1,k+1,k+nv+1,k+nv+2)}}
+  // face outward: shadow bias pushes along the normal, so an inward one draws stripes
+  let vol=0;for(let i=0;i<ix.length;i+=3){const [A,B,D]=[ix[i],ix[i+1],ix[i+2]].map(q=>q*3);
+    vol+=pos[A]*(pos[B+1]*pos[D+2]-pos[B+2]*pos[D+1])+pos[A+1]*(pos[B+2]*pos[D]-pos[B]*pos[D+2])+pos[A+2]*(pos[B]*pos[D+1]-pos[B+1]*pos[D])}
+  if(vol<0){for(let i=0;i<nor.length;i++)nor[i]*=-1;for(let i=0;i<ix.length;i+=3)[ix[i+1],ix[i+2]]=[ix[i+2],ix[i+1]]}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));
+  g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(ix);
+  const o=new THREE.Mesh(g,m);o.castShadow=shadow;o.receiveShadow=true;return o;
+}
+// fuselage: x along the aircraft, th = angle from the crown toward the left side (+z), off = height above the skin
+function hull(p){
+  const R=p.r,half=p.len/2+2.5,NL=R*2.7,TL=R*5.2;
+  const st=x=>{
+    if(x<-half){const t=Math.min(1,(-half-x)/NL);return [R*Math.pow(Math.max(0,1-Math.pow(t,2.2)),.6),-R*.24*Math.pow(t,1.7)]}
+    if(x>half){const t=Math.min(1,(x-half)/TL),r=R*(1-.93*Math.pow(t,1.6));return [r,(R-r)*.6]}
+    return [R,0]};
+  const f=(x,th,off=0)=>{const [r,c]=st(x);return [x,c+Math.cos(th)*(r+off),Math.sin(th)*(r+off)]};
+  return {f,half,NL,TL,nose:(s,th)=>f(-half-NL*(1-(1-s)*(1-s)),th)};
+}
+// wing, fin, tailplane, pylon: aerofoil sections {x,c chord,y,z,t thickness,a tilt} joined in a line; v runs trailing edge > top > leading edge > bottom
+function foil(S,s=1){
+  return (u,v,off=0)=>{
+    const k=clamp(u,0,1)*(S.length-1),i=Math.min(S.length-2,Math.floor(k)),q=k-i,A=S[i],B=S[i+1],L=n=>A[n]+(B[n]-A[n])*q;
+    const w=v*Math.PI*2,x=(1+Math.cos(w))/2,c=L('c'),h=(5*L('t')*(.2969*Math.sqrt(x)-.126*x-.3516*x*x+.2843*x*x*x-.1036*x*x*x*x)*c+off)*(Math.sin(w)>=0?1:-1),a=L('a');
+    return [L('x')+x*c,L('y')+Math.cos(a)*h,s*(L('z')-Math.sin(a)*h)]};
+}
+const lathe=(pts,m,x,y,z)=>{const o=solid(new THREE.Mesh(new THREE.LatheGeometry(pts.map(p=>new THREE.Vector2(p[1],p[0])),40),m));o.rotation.z=-Math.PI/2;o.position.set(x,y,z);return o};
+const TINT={'AirAsia':0xc8202a,'AirAsia X / Thai AirAsia X':0xc8202a,'Thai Airways':0x5a2d82,'Singapore Airlines':0x1b2f5f,'Thai Lion Air':0xb3261e,'Scoot':0xf0c21a};
+let fanTex=null;
+const fan=()=>fanTex||(fanTex=canvasTex(256,g=>{g.fillStyle='#12161f';g.fillRect(0,0,256,256);g.translate(128,128);
+  for(let i=0;i<22;i++){g.rotate(Math.PI*2/22);const lg=g.createLinearGradient(-8,0,14,0);lg.addColorStop(0,'#2b3240');lg.addColorStop(.6,'#8f9aab');lg.addColorStop(1,'#3a4252');g.fillStyle=lg;
+    g.beginPath();g.moveTo(-3,-30);g.quadraticCurveTo(-14,-80,2,-126);g.lineTo(20,-122);g.quadraticCurveTo(6,-76,6,-30);g.fill()}},true));
+
 function build(){
   if(!renderer)return;
   if(model){scene.remove(model);model.traverse(o=>{o.geometry&&o.geometry.dispose();o.material&&o.material.dispose()})}
-  const p=P(),R=p.r,len=p.len+5,half=len/2;
+  const p=P(),R=p.r,H=hull(p),half=H.half,len=half*2,fy=-R*.15-.28,tint=TINT[p.air]||0x0e7490;
   model=new THREE.Group();skin=new THREE.Group();scene.add(model);wings=[];cab=null;cabKey='';
-  const white=mat(0xf6f8fb,{roughness:.3}),orange=mat(0xd9622b,{roughness:.4}),metal=mat(0xc9d1dd,{metalness:.55,roughness:.35});
-  // translucent barrel shows the seats; it must not cast or it would shade every seat
-  skin.add(tube(R,R,len,0,0,0,mat(0xf6f8fb,{transparent:true,opacity:.26,roughness:.15,depthWrite:false})));
-  const nose=solid(new THREE.Mesh(new THREE.SphereGeometry(R,32,16,-Math.PI/2,Math.PI),white));nose.scale.set(1.9,1,1);nose.position.x=-half;
-  const cone=solid(tube(R,R*.2,R*4.5,half+R*2.25,0,0,white));
-  const tx=half+R*2.4;
-  const fin=solid(new THREE.Mesh(new THREE.ShapeGeometry(new THREE.Shape([[tx-R*1.2,0],[tx+R*1.5,R*2.8],[tx+R*2.4,R*2.8],[tx+R*1.6,0]].map(v=>new THREE.Vector2(...v)))),orange));
-  skin.add(nose,cone,fin);
-  const ty=p.high?R*2.8:R*.2;
-  [1,-1].forEach(s=>{const h=slab([[tx,0],[tx+R*1.6,s*R*2.6],[tx+R*2.3,s*R*2.6],[tx+R*1.8,0]],.12,metal);h.position.y=ty;skin.add(h)});
-  floor=new THREE.Mesh(new THREE.BoxGeometry(len,.06,R*1.8),mat(0xd3d9e3,{roughness:.9}));floor.position.y=-R*.15-.31;floor.receiveShadow=true;skin.add(floor);
+  const paint=(c,o)=>new THREE.MeshPhysicalMaterial(Object.assign({color:c,roughness:.38,metalness:0,clearcoat:.8,clearcoatRoughness:.12,side:THREE.DoubleSide},o));
+  const white=paint(0xf4f6f9),accent=paint(tint),wingM=mat(0xd9dde2,{metalness:.15,roughness:.4}),chrome=mat(0xe6eaf0,{metalness:.95,roughness:.16}),
+    dark=mat(0x171c27,{roughness:.55}),line=mat(0x8a95a6,{roughness:.7}),glassM=mat(0x0c1420,{roughness:.08,metalness:.5}),rubber=mat(0x1a1c20,{roughness:.95});
+  // hull: nose and tail are always solid; the cabin roof is glass until "Exterior" is on
+  const cut=Math.acos(clamp((fy+.32)/R,-1,1)),PI2=Math.PI*2;
+  skin.add(patch(H.nose,0,1,0,PI2,28,48,white),patch(H.f,half,half+H.TL,0,PI2,36,48,white),patch(H.f,-half,half,cut,PI2-cut,2,40,white));
+  roof=[patch(H.f,-half,half,-cut,cut,2,40,mat(0xe9f1fb,{transparent:true,opacity:.13,roughness:.06,metalness:.1,depthWrite:false}),false),patch(H.f,-half,half,-cut,cut,2,40,white)];
+  skin.add(...roof);roof[0].visible=!ext;roof[1].visible=ext;
+  // paint: swept band at the tail and a thin line under the windows
+  const wy0=fy+1.12,tw=Math.acos(clamp(wy0/R,-1,1)),band=(a,b,m)=>patch((u,th)=>H.f(half+R*.4+u*R+(1-Math.cos(th))*-R*.55,th,.015),a,b,0,PI2,6,48,m,false);
+  skin.add(band(0,1.7,accent),band(1.85,2.05,accent));
+  [1,-1].forEach(s=>skin.add(patch((x,th)=>H.f(x,s*th,.012),-half,half,cut+.03,cut+.03+.09/R*1.6,2,3,accent,false)));
+  // cockpit glass
+  for(const s of [1,-1])for(const [a,b,t0,t1] of [[.05,.44,.42,.62],[.49,.86,.36,.59],[.91,1.22,.28,.5]])
+    skin.add(patch((t,th)=>H.f(-half-H.NL*(t+(th-a)*-.05),s*th,.014),t0,t1,a,b,6,6,glassM,false));
+  // cabin windows: one instanced frame and one instanced pane
+  const nW=Math.floor((len-R)/.56),fr=new THREE.InstancedMesh(new THREE.CircleGeometry(1,20),mat(0xaab4c2,{roughness:.4}),nW*2),pn=new THREE.InstancedMesh(new THREE.CircleGeometry(1,20),glassM,nW*2),o=new THREE.Object3D();
+  for(let i=0;i<nW;i++)[1,-1].forEach((s,j)=>{const x=-half+R*.5+(i+.5)*.56;[[fr,.02,.17,.24],[pn,.032,.125,.19]].forEach(([im,off,a,b])=>{
+    o.position.set(...H.f(x,s*tw,off));o.rotation.set(s>0?-(Math.PI/2-tw):Math.PI/2-tw,s>0?0:Math.PI,0,'XYZ');o.scale.set(a,b,1);o.updateMatrix();im.setMatrixAt(i*2+j,o.matrix)})});
+  skin.add(fr,pn);
+  // doors and overwing hatches: outline, panel, pane
+  const hatch=(x,w,y0,y1,m)=>[1,-1].forEach(s=>{const A=y=>Math.acos(clamp(y/R,-1,1)),g=(e,mm,off)=>patch((u,th)=>H.f(u,s*th,off),x-w/2+e,x+w/2-e,A(y1-e),A(y0+e),2,14,mm,false);
+    skin.add(g(0,m,.022),g(.055,white,.034),patch((u,th)=>H.f(u,s*th,.045),x-.09,x+.09,A(wy0+.2),A(wy0-.14),2,4,glassM,false))});
+  const ends=[[p.rows[0],-1],[p.rows.at(-1),1]];
+  for(const [r,sg] of ends)hatch(r.x+sg*(PITCH[r.cls]/2+.7+(p.lav.includes(r.n)?1.05:0)),.95,fy,fy+1.85,line);
+  const green=mat(0x15803d,{roughness:.5});
+  for(const n of p.exits){const r=p.byN.get(n);if(r.x>=p.wx[0]&&r.x<=p.wx[1])hatch(r.x,.62,fy+.45,fy+1.55,green)}
+  // cabin floor with aisle runners
+  floor=new THREE.Mesh(new THREE.BoxGeometry(len,.06,R*1.9),mat(0x6d7a92,{roughness:1}));floor.position.y=fy-.03;floor.receiveShadow=true;skin.add(floor);
+  {const wide=p.rows.reduce((a,r)=>r.slots.length>a.slots.length?r:a).slots,w=R*1.8/wide.length;
+   wide.forEach((c,i)=>{if(c!=='|')return;const q=new THREE.Mesh(new THREE.BoxGeometry(len-1,.02,w*.8),mat(0x39465f,{roughness:1}));q.position.set(0,fy+.01,((wide.length-1)/2-i)*w);q.receiveShadow=true;skin.add(q)})}
+  // fin and tailplane
+  const tx=half+R*2.1,top=R*.75,fh=p.high?R*3.1:R*3.1;
+  skin.add(patch(foil([{x:tx-R*1.1,c:R*3.4,y:top-.3,z:0,t:.09,a:Math.PI/2},{x:tx-R*.1,c:R*2.65,y:top+R*.35,z:0,t:.1,a:Math.PI/2},{x:tx+R*2.1,c:R*1.15,y:top+fh,z:0,t:.09,a:Math.PI/2},{x:tx+R*2.3,c:R*.8,y:top+fh+.12,z:0,t:.004,a:Math.PI/2}]),0,1,0,1,18,28,accent));
+  [1,-1].forEach(s=>{const y=p.high?top+fh:R*.45,x=p.high?tx+R*1.9:tx+R*.9;
+    skin.add(patch(foil([{x,c:R*1.7,y,z:0,t:.1,a:0},{x:x+R*1.25,c:R*.75,y:y+(p.high?0:R*.22),z:R*2.6,t:.09,a:0},{x:x+R*1.35,c:R*.55,y:y+(p.high?0:R*.23),z:R*2.68,t:.004,a:0}],s),0,1,0,1,12,24,p.high?accent:wingM))});
+
+  const [x0,x1]=p.wx,chord=x1-x0,wy=p.high?R*1.02:-R*.6,span=R+p.span,tip=chord*.26,z0=R*.35,dih=p.high?.01:.085,narrow=R<2.5;
+  const le=z=>x0+p.sweep*Math.max(0,z-R*.85)/(span-R*.85),yw=z=>wy+dih*Math.max(0,z-R*.7);
+  let gy=-R*1.75;
+  [1,-1].forEach(s=>{
+    const g=new THREE.Group();wings.push(g);model.add(g);
+    const zk=R+(span-R)*.34,teK=p.high?x1:x1+p.sweep*.1,S=[{x:x0,c:chord,y:wy,z:z0,t:.13,a:0},{x:le(zk),c:teK-le(zk),y:yw(zk),z:zk,t:.115,a:0},{x:le(span),c:p.high?chord*.62:tip,y:yw(span),z:span,t:.1,a:0}];
+    const W=foil(S,s);g.add(patch(W,0,1,0,1,24,36,wingM));
+    // wing tip: upturned winglet on narrow-bodies, raked tip on wide-bodies
+    const q=S[2],T0=p.high?[{...q},{...q,z:span+.1,c:q.c*.9,t:.004}]:narrow?[{...q},{x:q.x+.45,c:tip*.86,y:q.y+.22,z:span+.38,t:.09,a:.75},{x:q.x+1.0,c:tip*.66,y:q.y+.9,z:span+.62,t:.08,a:1.25},{x:q.x+1.9,c:tip*.36,y:q.y+2.3,z:span+.85,t:.07,a:1.35},{x:q.x+2.0,c:tip*.3,y:q.y+2.36,z:span+.86,t:.004,a:1.35}]
+      :[{...q},{x:q.x+1.9,c:tip*.55,y:q.y+.3,z:span+1.7,t:.08,a:.15},{x:q.x+3.3,c:tip*.2,y:q.y+.55,z:span+2.7,t:.02,a:.2}];
+    g.add(patch(foil(T0,s),0,1,0,1,18,24,narrow&&!p.high?accent:wingM));
+    // flap, aileron and slat gaps give the window view something to read
+    const gap=(u0,u1,v0,v1)=>g.add(patch((u,v)=>W(u,v,.012),u0,u1,v0,v1,14,2,line,false));
+    gap(.12,.74,.158,.163);gap(.76,.93,.148,.153);gap(.14,.95,.408,.412);for(const u of [.12,.5,.74,.76,.93])gap(u,u+.003,.02,.16);
+    if(!p.high)for(const u of [.26,.42,.6]){const c=W(u,.86),l=narrow?1.5:2.4,f=solid(new THREE.Mesh(new THREE.SphereGeometry(1,16,10),wingM));f.scale.set(l,.17,.15);f.position.set(c[0]+l*.35,c[1]-.12,c[2]);g.add(f)}
+    const nl=new THREE.Mesh(new THREE.SphereGeometry(.13,12,8),new THREE.MeshBasicMaterial({color:s>0?0xff3030:0x22e06a,toneMapped:false}));nl.position.set(le(span)+.2,yw(span),s*(span+.05));g.add(nl);
+    const spots=p.high?[R+2.6]:p.eng===2?[R+p.span*.28,R+p.span*.56]:[R+p.span*.27];
+    spots.forEach(ez=>{
+      const er=p.high?.52:Math.min(R*.52,1.75),el=p.high?4:er*3.3,ey=p.high?yw(ez)-.25:yw(ez)-er-(narrow?.3:.45),ex=le(ez)-el*(p.high?.42:.58);
+      gy=Math.min(gy,ey-er*1.07-.55);
+      if(p.high){
+        g.add(lathe([[0,.18],[.25,.36],[.9,er],[2.6,er],[el,.16]],white,ex,ey,s*ez),lathe([[-.5,0],[-.35,.14],[0,.22]],dark,ex,ey,s*ez));
+        for(let i=0;i<6;i++){const b=solid(new THREE.Mesh(new THREE.BoxGeometry(.05,1.8,.24),dark)),h=new THREE.Group();b.position.y=1.08;b.rotation.y=.5;h.add(b);h.rotation.x=i*Math.PI/3+.3;h.position.set(ex-.15,ey,s*ez);g.add(h)}
+        return}
+      g.add(lathe([[.05*el,1.0*er],[.22*el,1.07*er],[.55*el,1.03*er],[.8*el,.9*er],[el,.72*er]],p.air.startsWith('Singapore')?white:accent,ex,ey,s*ez),
+        lathe([[.055*el,1.002*er],[.015*el,.985*er],[0,.945*er],[.012*el,.905*er],[.06*el,.875*er]],chrome,ex,ey,s*ez),
+        lathe([[.06*el,.875*er],[.3*el,.86*er]],dark,ex,ey,s*ez),
+        lathe([[.8*el,.58*er],[1.0*el,.5*er],[1.12*el,.38*er]],mat(0x7d838d,{metalness:.8,roughness:.35}),ex,ey,s*ez),lathe([[.95*el,.3*er],[1.12*el,.22*er],[1.32*el,.01]],dark,ex,ey,s*ez),
+        lathe([[.1*el,0],[.13*el,.12*er],[.22*el,.27*er]],mat(0x3a4150,{roughness:.4,metalness:.4}),ex,ey,s*ez));
+      const face=new THREE.Mesh(new THREE.CircleGeometry(er*.87,40),mat(0xffffff,{map:fan(),roughness:.4,metalness:.5}));face.rotation.y=-Math.PI/2;face.position.set(ex+el*.2,ey,s*ez);g.add(face);
+      const back=new THREE.Mesh(new THREE.CircleGeometry(er*.8,32),dark);back.rotation.y=Math.PI/2;back.position.set(ex+el*.86,ey,s*ez);g.add(back);
+      g.add(patch(foil([{x:ex+el*.2,c:el*.85,y:ey+er*.8,z:ez,t:.09,a:Math.PI/2},{x:le(ez)-.15,c:el*.75,y:yw(ez)+.05,z:ez,t:.08,a:Math.PI/2}],s),0,1,0,1,6,16,white))});
+  });
+  if(!p.high){const b=solid(new THREE.Mesh(new THREE.SphereGeometry(1,40,20),white));b.scale.set(chord*.78,R*.44,R*.98);b.position.set((x0+x1)/2+chord*.08,-R*.72,0);skin.add(b)}
+  // landing gear on the apron
+  const wheel=(x,z,r,w)=>{const t=solid(new THREE.Mesh(new THREE.CylinderGeometry(r,r,w,28),rubber)),h=new THREE.Mesh(new THREE.CylinderGeometry(r*.5,r*.5,w*1.04,20),chrome);[t,h].forEach(q=>{q.rotation.x=Math.PI/2;q.position.set(x,gy+r,z);skin.add(q)})};
+  const leg=(x,y0,z,r)=>{const h=y0-gy-.4,q=solid(new THREE.Mesh(new THREE.CylinderGeometry(r,r*.8,h,14),chrome));q.position.set(x,y0-h/2,z);skin.add(q)};
+  const wr=narrow?.56:.68,mx=x0+chord*.66,mz=p.high?R*1.15:R*1.35;
+  leg(-half+R*.2,-R*.9,0,.12);[-.3,.3].forEach(z=>wheel(-half+R*.2,z,wr*.72,.24));
+  [1,-1].forEach(s=>{leg(mx,p.high?-R*.5:yw(mz),s*mz,narrow?.15:.24);(narrow?[0]:[-.78,.78]).forEach(dx=>[-.42,.42].forEach(dz=>wheel(mx+dx,s*mz+dz*(narrow?.9:1.25),wr,narrow?.38:.46)))});
   model.add(skin);
 
-  const [x0,x1]=p.wx,chord=x1-x0,wy=p.high?R*1.05:-R*.55,span=R+p.span,tip=chord*.28;
-  const nacelle=mat(0xe4e8ee,{metalness:.5,roughness:.3}),dark=mat(0x1d2433,{roughness:.6});
-  [1,-1].forEach(s=>{
-    const g=new THREE.Group(),z=s*R*.85;wings.push(g);model.add(g);
-    const w=slab([[x0,z],[x0+p.sweep,s*span],[x0+p.sweep+tip,s*span],[x1,z]],.22,metal);w.position.y=wy;g.add(w);
-    // flap line and winglet give the window view something to read
-    const fl=slab([[x1-chord*.16,s*(R+.5)],[x1-chord*.16+p.sweep*.45,s*span*.7],[x1-chord*.13+p.sweep*.45,s*span*.7],[x1-chord*.13,s*(R+.5)]],.02,mat(0x5d6a80));fl.position.y=wy+.03;g.add(fl);
-    if(!p.high){const wl=solid(new THREE.Mesh(new THREE.BoxGeometry(tip*.7,1.8,.12),orange));wl.position.set(x0+p.sweep+tip*.7,wy+.8,s*span);g.add(wl)}
-    const spots=p.high?[R+3]:p.eng===2?[R+p.span*.3,R+p.span*.6]:[R+p.span*.28];
-    spots.forEach(ez=>{
-      const er=p.high?.45:Math.min(R*.5,1.6),ex=x0+p.sweep*(ez-R)/p.span-.4,ey=p.high?wy-.55:wy-er-.25,el=p.high?3.2:er*3.4;
-      g.add(solid(tube(er,er*.8,el,ex+el*.1,ey,s*ez,nacelle)));
-      const face=new THREE.Mesh(new THREE.CircleGeometry(er*.9,24),dark);face.rotation.y=Math.PI/2;face.position.set(ex+el*.1-el/2,ey,s*ez);g.add(face);
-      if(p.high){const disc=new THREE.Mesh(new THREE.CircleGeometry(1.95,40),mat(0x222a38,{transparent:true,opacity:.22,depthWrite:false}));disc.rotation.y=Math.PI/2;disc.position.set(ex-el*.45,ey,s*ez);g.add(disc)}
-    });
-    if(p.high){const gear=solid(new THREE.Mesh(new THREE.BoxGeometry(.3,R*1.6,.3),dark));gear.position.set((x0+x1)/2,-R,s*(R+.15));model.add(gear)}
-  });
-
   seatList=[];for(const Rw of p.rows)for(const c of Rw.slots)if(c!=='|'&&c!=='_')seatList.push([Rw.n,c]);
-  seats=makeSeats(seatList.map(([n,c])=>[p.byN.get(n),c]),-R*.15-.28,R,true);model.add(seats);furn=furnish(p);model.add(furn);
+  seats=makeSeats(seatList.map(([n,c])=>[p.byN.get(n),c]),fy,R,true);model.add(seats);furn=furnish(p);model.add(furn);
   // night cabin lamps: three soft point lights along the aisle, no shadows
   lamps=[-.3,0,.3].map(k=>{const l=new THREE.PointLight(0xffe0b0,0,len*.45,2);l.position.set(len*k,R*.55,0);model.add(l);return l});
   marker=new THREE.Group();
   const glow=new THREE.MeshBasicMaterial({color:0xff6a00,toneMapped:false});
-  marker.add(new THREE.Mesh(new THREE.BoxGeometry(.8,1,.6),glow));
-  const beam=new THREE.Mesh(new THREE.CylinderGeometry(.09,.09,R*2.4),glow);beam.position.y=R*1.4;marker.add(beam);
-  const ball=new THREE.Mesh(new THREE.SphereGeometry(.35,16,8),glow);ball.position.y=R*2.6;marker.add(ball);
+  litSeat=null;
+  const beam=new THREE.Mesh(new THREE.CylinderGeometry(.05,.05,R*2.4),glow);beam.position.y=R*1.4;marker.add(beam);
   model.add(marker);
-  const cat=new THREE.Mesh(new THREE.PlaneGeometry(800,800),new THREE.ShadowMaterial({opacity:.22}));
-  cat.rotation.x=-Math.PI/2;cat.position.y=-R*(p.high?2:2.3);cat.receiveShadow=true;cat.name='catch';model.add(cat);
+  apron.position.y=gy;
   const e=Math.max(half+R*5,span)+2,sc=sun.shadow.camera;
   Object.assign(sc,{left:-e,right:e,top:e,bottom:-e,near:1,far:260});sc.updateProjectionMatrix();
   orbit.tx=orbit.ty=orbit.tz=0;
   highlight();applySun(curSun.el,curSun.rel);
+}
+// Parking stand for the 3D tab: concrete slabs, stand lines, grass, far hills. y = 0 is where the tyres touch.
+function makeApron(){
+  const g=new THREE.Group();let seed=11;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
+  const plane=(w,h,m,y)=>{const o=new THREE.Mesh(new THREE.PlaneGeometry(w,h),m);o.rotation.x=-Math.PI/2;o.position.y=y;o.receiveShadow=true;g.add(o);return o};
+  const con=canvasTex(512,c=>{c.fillStyle='#9b9d99';c.fillRect(0,0,512,512);
+    for(let i=0;i<4;i++)for(let j=0;j<4;j++){c.fillStyle=`rgba(${rnd()<.5?'70,72,74':'225,226,222'},${.02+rnd()*.035})`;c.fillRect(i*128,j*128,128,128)}
+    for(let i=0;i<9000;i++){c.fillStyle=`rgba(${rnd()<.5?'50,50,50':'240,240,240'},.09)`;c.fillRect(rnd()*512,rnd()*512,1.6,1.6)}
+    for(let i=0;i<4;i++){const x=80+rnd()*350,y=80+rnd()*350,r=20+rnd()*50,q=c.createRadialGradient(x,y,0,x,y,r);q.addColorStop(0,'rgba(45,45,48,.09)');q.addColorStop(1,'rgba(45,45,48,0)');c.fillStyle=q;c.fillRect(x-r,y-r,2*r,2*r)}
+    c.strokeStyle='rgba(60,62,64,.6)';c.lineWidth=1.6;for(let i=0;i<=4;i++){c.beginPath();c.moveTo(i*128,0);c.lineTo(i*128,512);c.moveTo(0,i*128);c.lineTo(512,i*128);c.stroke()}});
+  con.repeat.set(14,14);
+  const gr=canvasTex(256,c=>{c.fillStyle='#6f9455';c.fillRect(0,0,256,256);for(let i=0;i<7000;i++){c.fillStyle=['rgba(60,95,45,.25)','rgba(150,175,100,.22)'][i&1];c.fillRect(rnd()*256,rnd()*256,2.5,2.5)}});gr.repeat.set(90,90);
+  plane(3000,3000,new THREE.MeshStandardMaterial({map:gr,roughness:1}),-.12);
+  plane(300,300,new THREE.MeshStandardMaterial({map:con,roughness:.88}),0);
+  const yel=new THREE.MeshStandardMaterial({color:0xe6b422,roughness:.8}),wht=new THREE.MeshStandardMaterial({color:0xeeeeea,roughness:.8});
+  plane(230,.3,yel,.02);[-62,62].forEach(z=>{plane(230,.25,wht,.02).position.z=z});[-34,-30].forEach(x=>{plane(.3,8,yel,.021).position.x=x});
+  const road=plane(3000,46,new THREE.MeshStandardMaterial({color:0x55595f,roughness:.95}),-.08);road.position.z=-250;
+  // hills: a ring of silhouettes that the haze softens
+  for(const [r,h,c] of [[1150,70,0x5d7f74],[1500,150,0x7f9bb0]]){const P=[],I=[],N=140;for(let i=0;i<=N;i++){const a=i/N*Math.PI*2,k=i%N,y=h*(.35+.35*Math.sin(k/N*Math.PI*2*5+h)+.18*Math.sin(k/N*Math.PI*2*13)+.12*Math.sin(k/N*Math.PI*2*29));P.push(Math.cos(a)*r,-2,Math.sin(a)*r,Math.cos(a)*r,Math.max(8,y),Math.sin(a)*r);if(i<N)I.push(i*2,i*2+1,i*2+2,i*2+2,i*2+1,i*2+3)}
+    const q=new THREE.BufferGeometry();q.setAttribute('position',new THREE.Float32BufferAttribute(P,3));q.setIndex(I);g.add(new THREE.Mesh(q,new THREE.MeshBasicMaterial({color:c,side:THREE.DoubleSide})))}
+  for(let i=0;i<26;i++){const s=new THREE.Sprite(cloudMat),a=i*2.4,w=150+rnd()*260;s.position.set(Math.cos(a)*1700,230+rnd()*420,Math.sin(a)*1700);s.scale.set(w*1.9,w*.42,1);g.add(s)}
+  return g;
 }
 const tagTex=new Map();
 function tag(text,color,R,sz=2.8){
@@ -763,11 +923,15 @@ function tag(text,color,R,sz=2.8){
     g.fillStyle='#fff';g.font='700 40px Anuphan,sans-serif';g.textAlign='center';g.textBaseline='middle';g.fillText(text,96,38);
     const t=new THREE.CanvasTexture(cv);t.colorSpace=THREE.SRGBColorSpace;tagTex.set(k,t)}
   const sp=new THREE.Sprite(new THREE.SpriteMaterial({map:tagTex.get(k),depthTest:false,transparent:true,toneMapped:false}));
-  sp.scale.set(R*sz,R*sz*88/192,1);sp.center.set(.5,.05);sp.renderOrder=10;return sp;
+  sp.userData.w=R*sz;sp.scale.set(R*sz,R*sz*88/192,1);sp.center.set(.5,.05);sp.renderOrder=10;return sp;
 }
 // seat number floats above the chosen seat (orange); the seat held for comparison gets a blue tag
 function highlight(){
   if(!marker)return;const p=P(),R=p.r;marker.position.set(rowX(row),-R*.1,zOf(row,col));
+  // paint the chosen seat itself orange and give the previous one its colour back
+  {const i=seatList.findIndex(q=>q[0]===row&&q[1]===col),c=new THREE.Color();
+   if(litSeat)litSeat.old.forEach(([m,h])=>{m.setColorAt(litSeat.i,c.setHex(h));m.instanceColor.needsUpdate=true});
+   litSeat={i,old:seats.children.filter(m=>m.userData.tint).map(m=>{m.getColorAt(i,c);const h=c.getHex();m.setColorAt(i,c.setHex(0xff6a00));m.instanceColor.needsUpdate=true;return [m,h]})}}
   if(tags){model.remove(tags);tags.traverse(o=>o.material&&o.material.dispose())}
   tags=new THREE.Group();model.add(tags);
   const put=(r,c,color,y)=>{const t=tag(r+c,color,R);t.position.set(rowX(r),y,zOf(r,c));tags.add(t)};
@@ -778,6 +942,7 @@ function highlight(){
 // sun from route: el = elevation, rel = angle from the nose, + = right side
 function applySun(el,rel){
   curSun={el,rel};if(!renderer)return;
+  if(tab==='3d'){el=44;rel=-72} // the 3D tab always shows clear daylight; route sun belongs to the window view
   const day=sm(-6,8,el),warm=el>-8?clamp(1-Math.abs(el-2)/10,0,1):0;
   const top=mix(C(0x0a1430),C(0x2f6fc4),day),hor=mix(mix(C(0x1b2848),C(0xdcebfa),day),C(0xf4a261),warm*.85),bot=mix(C(0x0e1528),C(0x9fb7cf),day);
   skyMat.uniforms.top.value.copy(top);skyMat.uniforms.hor.value.copy(hor);skyMat.uniforms.bot.value.copy(bot);
@@ -793,14 +958,14 @@ function applySun(el,rel){
   renderer.toneMappingExposure=.95+.2*day+.15*warm;
   ground.material.color.copy(mix(C(0x2a3142),C(0xffffff),day));ground.material.emissiveIntensity=(1-day)*1.6;
   cloudMat.color.copy(mix(mix(C(0x4a5670),C(0xffffff),day),C(0xffc49a),warm*.6));
-  if(model)model.getObjectByName('catch').material.opacity=.22*day;
+  if(tab==='3d'){sun.intensity=3.6;hemi.intensity=.5;fill.intensity=.3;scene.environmentIntensity=.5;hor.set(0xc9dcec)}
   const css=c=>'#'+c.getHexString(THREE.SRGBColorSpace);
   $('#stage').style.background=`linear-gradient(${css(top)},${css(hor)} 75%,${css(bot)})`;
   draw();
 }
 
 function flyTo(){
-  const p=P(),to={tx:rowX(row),ty:0,tz:zOf(row,col),d:.38,b:Math.max(orbit.b,.6),a:orbit.a};
+  const p=P(),to={tx:rowX(row),ty:p.r*.7,tz:zOf(row,col),d:.24,b:Math.max(orbit.b,.62),a:orbit.a};
   $$('[data-cam]').forEach(x=>x.setAttribute('aria-pressed',false));
   if(RM){Object.assign(orbit,to);return}
   tween={from:{...orbit},to,t0:performance.now(),dur:700};
@@ -812,7 +977,7 @@ function loop(now){
     for(const q in tween.to)orbit[q]=tween.from[q]+(tween.to[q]-tween.from[q])*e;if(k>=1)tween=null}
   const anim=tab==='win'&&playing&&!RM;
   if(anim){
-    for(const c of world.children)if(c.userData.cloud){c.position.x+=dt*45;if(c.position.x>1100)c.position.x-=2200}
+    for(const c of air.children)if(c.userData.cloud){c.position.x+=dt*45;if(c.position.x>1100)c.position.x-=2200}
     ground.material.map.offset.x+=dt*.01;ground.material.emissiveMap.offset.x=ground.material.map.offset.x;
     wings.forEach((g,i)=>g.rotation.x=(i?1:-1)*.004*Math.sin(now/700));
     perf.push(dt);if(perf.length>90){const avg=perf.reduce((a,b)=>a+b)/perf.length;perf=[];if(avg>.034&&!low)setQuality(true)}
@@ -869,8 +1034,8 @@ function render(){
   if(!w)return;
   renderer.setSize(w,h,false);camera.aspect=w/h;
   skin.visible=seats.visible=marker.visible=!win;if(tags)tags.visible=!win;
-  model.getObjectByName('catch').visible=!win;world.visible=win;
-  scene.fog=win?new THREE.Fog(skyMat.uniforms.hor.value,500,2800):null;
+  air.visible=win;apron.visible=!win;
+  scene.fog=new THREE.Fog(skyMat.uniforms.hor.value,win?500:260,win?2800:1900);camera.near=win?.1:.8;
   const f=win&&seatFacts(p,row,col),inside=win&&(!f.window||f.nw);
   setCabin(inside,p);$('#mini').hidden=!win;if(win)miniPlan();if(cab)cab.visible=inside;if(furn)furn.visible=!win||inside;
   $('#frame').style.display=win&&!inside?'block':'none';
@@ -885,43 +1050,51 @@ function render(){
     const need=(p.len/2+5+p.r*4)*2.5/Math.min(1,camera.aspect*1.2)*orbit.d;
     camera.position.set(orbit.tx-Math.cos(orbit.a)*Math.cos(orbit.b)*need,orbit.ty+Math.sin(orbit.b)*need,orbit.tz+Math.sin(orbit.a)*Math.cos(orbit.b)*need);
     camera.lookAt(orbit.tx,orbit.ty,orbit.tz);
+    // labels keep a readable size on screen when the camera comes close
+    const k=clamp(orbit.d/.8,.32,1.1),top=Math.min(1,k*1.25);marker.scale.y=top;if(tags)tags.children.at(-1).position.y=p.r*(3*top-.1);for(const g of [tags,furn])g&&g.traverse(o=>{const w=o.userData.w;if(w)o.scale.set(w*k,w*k*88/192,1)});
   }
   camera.updateProjectionMatrix();renderer.render(scene,camera);
   $('#load').hidden=true;
 }
 
+const folds=()=>[...$$('details[data-k]')].filter(d=>d.checkVisibility?.()??true).filter(d=>!d.parentElement.closest('details'));
+function foldLabel(){const b=$('#fold');if(b)b.textContent=folds().some(d=>d.open)?T[lang].foldAll:T[lang].openAll}
 function setTab(v){
-  tab=v;
+  tab=v;document.body.dataset.tab=v;
   $$('[data-tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===v));
   $('#stage').style.display=v==='plan'?'none':'block';
-  for(const s of ['#mapBox','#footBox','#modes','#modeHint'])$(s).style.display=v==='plan'?'':'none';
+  for(const s of ['#mapBox','#footBox','#prefBox'])$(s).style.display=v==='plan'?'':'none';
   $('#sun').style.display=v==='win'?'':'none';
     $('.cams').style.display=v==='3d'?'flex':'none';
   $('#play').style.display=v==='win'&&!RM?'block':'none';
-  info();draw();
+  info();foldLabel();applySun(curSun.el,curSun.rel);draw();
 }
 function setLang(){
   const t=T[lang];document.documentElement.lang=lang;document.title=lang==='en'?'Which seat? — airplane seat guide 2D/3D':'นั่งตรงไหนดี — ดูที่นั่งเครื่องบิน 2D/3D';$('#lang span').textContent=lang==='th'?'EN':'TH';
   $$('[data-t]').forEach(e=>e.textContent=t[e.dataset.t]);$$('[data-t-aria]').forEach(e=>e.setAttribute('aria-label',t[e.dataset.tAria]));$('#foot').textContent=t.foot;
-  $('.cams').innerHTML=t.cams.map((c,i)=>`<button data-cam="${i}" aria-pressed="false">${c}</button>`).join('');
+  $('.cams').innerHTML=t.cams.map((c,i)=>`<button data-cam="${i}" aria-pressed="false">${c}</button>`).join('')+`<button data-ext aria-pressed="${ext}">${t.ext}</button>`;foldLabel();
   $('#modes').innerHTML=t.modes.map((m,i)=>`<button data-m="${MODES[i]}" aria-pressed="${i?sel.includes(MODES[i]):!sel.length}">${m}</button>`).join('');
   const groups={};for(const [k,p] of Object.entries(PLANES))(groups[AIRN(p)]=groups[AIRN(p)]||[]).push(`<option value="${k}">${NM(p)} · ${p.seats}</option>`);
   $('#plane').innerHTML=Object.entries(groups).map(([a,o])=>`<optgroup label="${a}">${o.join('')}</optgroup>`).join('');$('#plane').value=key;
   sunForm();cmp();
 }
 function setPlane(k){
-  key=k;const p=P();
+  key=k;zoneOpen.clear();const p=P();
   if(!seatOk(key,row,col)){const Rw=p.byN.get(p.wing[0])||p.rows[0];row=Rw.n;col=Rw.slots.find(c=>c!=='|'&&c!=='_')}
   $('#plane').value=key;cabin();build();select(row,col);sunCalc();
 }
 
 $('#plane').onchange=e=>setPlane(e.target.value);
 $('#lang').onclick=()=>{lang=lang==='th'?'en':'th';setLang();cabin();select(row,col)};
-$$('[data-tab]').forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
+$$('[data-tab]').forEach(b=>b.onclick=()=>{setTab(b.dataset.tab);scrollTo({top:0})});
 $('#modes').onclick=e=>{const b=e.target.closest('button');if(!b)return;const m=b.dataset.m;
   sel=m==='none'?[]:sel.includes(m)?sel.filter(x=>x!==m):[...sel,m];store('sel',sel);
   $$('[data-m]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.m==='none'?!sel.length:sel.includes(x.dataset.m)));cabin();select(row,col)};
-$('#cabin').onclick=e=>{const b=e.target.closest('.seat[data-r]');if(b){select(+b.dataset.r,b.dataset.c);$('#info').scrollIntoView({behavior:RM?'auto':'smooth',block:'nearest'})}};
+$('#cabin').onclick=e=>{const b=e.target.closest('.seat[data-r]');if(b){select(+b.dataset.r,b.dataset.c)}};
+// the chosen seat stays readable in the bottom bar while its card is off screen
+$('#peek').onclick=()=>$('#info').scrollIntoView({behavior:RM?'auto':'smooth',block:'center'});
+new IntersectionObserver(([x])=>$('#peek').hidden=x.isIntersecting).observe($('#info'));
+$('#fold').onclick=()=>{const L=folds(),o=!L.some(d=>d.open);L.forEach(d=>d.open=o);foldLabel()};
 $('#info').onclick=e=>{
   const b=e.target.closest('button');if(!b)return;const p=P(),Rw=p.byN.get(row);
   if(b.dataset.d){const nx=p.rows[clamp(Rw.i+ +b.dataset.d,0,p.rows.length-1)];select(nx.n,nx.slots.includes(col)?col:nx.slots.find(c=>c!=='|'&&c!=='_'),true)}
@@ -974,7 +1147,9 @@ async function shareImg(btn){
 }
 $('#imgClose').onclick=()=>$('#imgDlg').close();
 $('#cmp').onclick=e=>{const b=e.target.closest('[data-rm]');if(b){pins.splice(+b.dataset.rm,1);store('pins',pins);cmp();cabin();select(row,col)}};
-$('.cams').onclick=e=>{const b=e.target.closest('button');if(!b)return;const [a,bb,dd]=CAMS[b.dataset.cam];
+$('.cams').onclick=e=>{const b=e.target.closest('button');if(!b)return;
+  if('ext' in b.dataset){ext=!ext;b.setAttribute('aria-pressed',ext);if(roof[0]){roof[0].visible=!ext;roof[1].visible=ext}draw();return}
+  const [a,bb,dd]=CAMS[b.dataset.cam];
   const to={a,b:bb,d:dd,tx:0,ty:0,tz:0};if(RM)Object.assign(orbit,to);else tween={from:{...orbit},to,t0:performance.now(),dur:600};
   $$('[data-cam]').forEach(x=>x.setAttribute('aria-pressed',x===b));draw()};
 const zoom=k=>{if(tab==='win')look.fov=clamp(look.fov*k,30,95);else orbit.d=clamp(orbit.d*k,.2,2);draw()};
@@ -992,7 +1167,7 @@ gl.onpointermove=e=>{
   if(ptrs.size===2){const d=span();if(renderer)zoom(pinch/d);pinch=d;return}
   if(!last)return;const dx=e.clientX-last[0],dy=e.clientY-last[1];last=[e.clientX,e.clientY];moved+=Math.abs(dx)+Math.abs(dy);
   if(tab==='win'){const s=seatFacts(P(),row,col).side==='right'?-1:1;look.yaw=clamp(look.yaw+s*dx*.005,-1.4,1.4);look.pitch=clamp(look.pitch+dy*.004,-1,.6)}
-  else{tween=null;orbit.a+=dx*.008;orbit.b=clamp(orbit.b+dy*.006,-.2,1.55);$$('[data-cam]').forEach(x=>x.setAttribute('aria-pressed',false))}
+  else{tween=null;orbit.a+=dx*.008;orbit.b=clamp(orbit.b+dy*.006,.04,1.55);$$('[data-cam]').forEach(x=>x.setAttribute('aria-pressed',false))}
   draw();
 };
 gl.onpointercancel=e=>{ptrs.delete(e.pointerId);last=null};
