@@ -76,8 +76,9 @@ label.ac{display:block;font-size:14px;font-weight:600;color:var(--mute);margin-b
 <div id="mini" role="img" hidden></div><div id="stage"><canvas id="gl" aria-label="3D"></canvas><div id="frame"><i></i></div>
 <div class="ctl cams" role="group"></div>
 <div class="ctl zoom"><button id="play" aria-label="pause">❚❚</button><button id="zin" aria-label="zoom in">＋</button><button id="zout" aria-label="zoom out">－</button></div>
+<p id="hint" class="ctl"></p>
 <div id="load" data-t="load">กำลังโหลด 3D…</div></div>
-<p id="hint"></p>
+<div id="sl" class="slider"></div>
 
 <style>
 #sun summary{font-size:17px}#sun details[open]>summary{margin-bottom:8px}
@@ -183,7 +184,7 @@ body[data-tab=win] #mini{margin-top:-24px;position:relative;margin-bottom:8px}
 #stage{height:clamp(300px,calc(100svh - 330px),620px);border-radius:24px}body[data-tab=win] #stage{margin-top:0;height:clamp(280px,calc(100svh - 440px),560px)}
 .card{border-radius:22px;padding:14px 16px}details.card{padding:4px 16px}details.card[open]{padding-bottom:16px}
 summary{min-height:52px!important}#sun{padding:4px 16px}#sun details[open]{padding-bottom:12px}
-.dock{position:fixed;z-index:8;left:0;right:0;bottom:calc(10px + env(safe-area-inset-bottom));width:min(calc(100vw - 24px),480px);margin:auto;display:grid;gap:8px}
+.dock{position:fixed;z-index:8;left:0;right:0;bottom:calc(10px + env(safe-area-inset-bottom));width:min(calc(100vw - 24px),480px);margin:auto;display:grid;grid-template-columns:minmax(0,1fr);gap:8px}
 .tabs{position:static;margin:0;padding:5px;border-radius:22px;background:color-mix(in srgb,var(--card) 88%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);box-shadow:0 10px 32px rgba(8,15,35,.22)}
 .tabs button{flex-direction:column;gap:1px;min-height:54px;border-radius:17px;font-size:13px;color:var(--mute)}.tabs button svg{display:block!important;width:22px;height:22px}
 .tabs button[aria-selected=true]{background:var(--pri);color:var(--on-pri);box-shadow:none}
@@ -204,8 +205,16 @@ summary{min-height:52px!important}#sun{padding:4px 16px}#sun details[open]{paddi
 .zone{margin:6px 0;border-radius:16px;background:var(--card);border:1px solid var(--line);padding:0 4px}.zone[open]{padding-bottom:8px}.zone summary{padding:4px 8px;font-size:15px}.zone summary small{font-size:13px}.zone summary small b{color:var(--ok)}.zone summary svg{width:18px;height:18px;color:var(--mute)}
 #frame i{border-radius:44%/32%}
 #intro li i{border-radius:12px;width:38px;height:38px;font-size:17px;background:linear-gradient(145deg,#3B82F6,#1E3A8A);color:#fff}#intro .go,#intro #inBack{min-height:50px;border-radius:14px}
-@media (min-width:700px){#stage{height:min(62svh,640px)}}
-@media (max-height:480px){#stage{height:calc(100svh - 80px)}.dock{width:360px}.dock #peek{display:none}.tabs button{flex-direction:row;gap:6px;min-height:44px}} /* phone held sideways */
+/* 3D and window view: the header folds into one slim row and the scene takes the rest of the screen */
+body:not([data-tab=plan]) .hero{display:flex;gap:8px;align-items:center;padding-top:calc(env(safe-area-inset-top) + 8px);padding-bottom:8px;border-radius:0 0 20px 20px}
+body:not([data-tab=plan]) .hero header{display:contents}body:not([data-tab=plan]) .hero :is(.logo,header>div,label){display:none}
+body:not([data-tab=plan]) #plane{flex:1;min-width:0;order:-1;min-height:44px;font-size:16px;border-radius:14px;text-overflow:ellipsis;box-shadow:none}
+body[data-tab] #stage{margin:8px -8px 0;--chrome:206px;height:max(260px,calc(100svh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - var(--chrome)))}
+body[data-tab=win] #stage{--chrome:354px}body[data-tab=win] #mini{margin:8px 0 0}
+#sl{margin:8px 2px 0}#sl label{margin-bottom:-2px}
+#stage #hint{left:10px;bottom:10px;margin:0;max-width:calc(100% - 175px);padding:6px 10px;border-radius:12px;background:rgba(11,18,34,.62);color:#fff;font-size:13px;line-height:1.35;pointer-events:none}
+.ctl{transition:opacity .35s}.idle .ctl{opacity:0;pointer-events:none}.idle .ctl:focus-within{opacity:1;pointer-events:auto}
+@media (max-height:480px){body[data-tab] #stage{height:calc(100svh - 70px)}body[data-tab] #mini,#stage #hint{display:none}.zoom{bottom:auto;top:10px}.dock{transition:opacity .35s}.idle .dock{opacity:.25}.dock{width:360px}.dock #peek{display:none}.tabs button{flex-direction:row;gap:6px;min-height:44px}} /* phone held sideways */
 @media (max-width:400px){#mapBox{padding-inline:8px}#mapBox>summary{padding:0 8px}#cabin{padding-inline:4px}.zone{padding-inline:2px}}
 @media (max-width:360px){.sc span,.sc b{font-size:12px}.nav button{font-size:12px}}
 </style>
@@ -444,10 +453,10 @@ function selfCheck(){
   const r=route('BKK','SIN',Date.UTC(2026,11,5,1));console.assert(r.km>1350&&r.km<1500&&r.S[0].hdg>150&&r.S[0].hdg<180,'route');
 }
 
-Object.assign(T.th,{prefT:'อยากได้ที่นั่งแบบไหน',prefNone:'แตะเพื่อเลือก แล้วผังจะไฮไลต์ที่นั่งให้',mapHint:'แตะช่วงแถวเพื่อเปิดหรือปิด',lgdT:'ความหมายของสีและสัญลักษณ์',foldAll:'ย่อทุกหัวข้อ',openAll:'เปิดทุกหัวข้อ',rows:'แถว',zone:{front:'หน้าปีก',over:'ช่วงปีก',behind:'หลังปีก'},recN:n=>`แนะนำ ${n} ที่`,ext:'ตัวถัง',pinS:'เทียบ',shareS:'ลิงก์',imgS:'รูปภาพ',
- g1d:'เลือกสายการบินและรุ่นจากแถบด้านบน',g2t:'บอกว่าอยากได้แบบไหน แล้วแตะที่นั่ง',g2d:'เช่น วิวสวย เงียบ หรือที่วางขา ผังจะไฮไลต์ให้ แตะหัวข้อเพื่อเปิดหรือปิด',g3t:'สลับดู 3D และวิวหน้าต่าง',g3d:'ใช้แถบด้านล่าง ลากเพื่อหมุน ถ่างนิ้วเพื่อซูม แล้วตั้งเส้นทางเพื่อดูว่าแดดอยู่ฝั่งไหน',h3:'ลากเพื่อหมุน ถ่างนิ้วเพื่อซูม แตะที่นั่งเพื่อบินเข้าไปดู'});
-Object.assign(T.en,{prefT:'What matters to you?',prefNone:'Tap to choose; the map highlights matching seats',mapHint:'Tap a row range to open or close it',lgdT:'Colours and symbols',foldAll:'Collapse all',openAll:'Expand all',rows:'Rows',zone:{front:'ahead of wing',over:'over the wing',behind:'behind wing'},recN:n=>`${n} recommended`,ext:'Exterior',pinS:'Compare',shareS:'Link',imgS:'Image',
- g1d:'Choose the airline and model at the top.',g2t:'Say what matters, then tap a seat',g2d:'Best view, quiet, legroom: the map highlights matches. Tap any heading to open or close it.',g3t:'Switch to 3D and the window view',g3d:'Use the bottom bar. Drag to rotate, pinch to zoom, and set your route to see the sunny side.',h3:'Drag to rotate, pinch to zoom, tap a seat to fly to it'});
+Object.assign(T.th,{prefT:'อยากได้ที่นั่งแบบไหน',prefNone:'แตะเพื่อเลือก แล้วผังจะไฮไลต์ที่นั่งให้',mapHint:'แตะช่วงแถวเพื่อเปิดหรือปิด',lgdT:'ความหมายของสีและสัญลักษณ์',foldAll:'ย่อทุกหัวข้อ',openAll:'เปิดทุกหัวข้อ',slideS:'เลื่อนเวลาบิน',rows:'แถว',zone:{front:'หน้าปีก',over:'ช่วงปีก',behind:'หลังปีก'},recN:n=>`แนะนำ ${n} ที่`,ext:'ตัวถัง',pinS:'เทียบ',shareS:'ลิงก์',imgS:'รูปภาพ',
+ g1d:'เลือกสายการบินและรุ่นจากแถบด้านบน',g2t:'บอกว่าอยากได้แบบไหน แล้วแตะที่นั่ง',g2d:'เช่น วิวสวย เงียบ หรือที่วางขา ผังจะไฮไลต์ให้ แตะหัวข้อเพื่อเปิดหรือปิด',g3t:'สลับดู 3D และวิวหน้าต่าง',g3d:'ใช้แถบด้านล่าง ลากเพื่อหมุน ถ่างนิ้วเพื่อซูม แล้วตั้งเส้นทางเพื่อดูว่าแดดอยู่ฝั่งไหน ปุ่มจะหลบเอง แตะจอเพื่อเรียกกลับ',h3:'ลากหมุน ถ่างนิ้วซูม แตะเลือกที่นั่ง',hw:'ลากเพื่อหันมอง · ภาพจำลอง',hwn:'ไม่ติดหน้าต่าง เก้าอี้บังวิว · '});
+Object.assign(T.en,{prefT:'What matters to you?',prefNone:'Tap to choose; the map highlights matching seats',mapHint:'Tap a row range to open or close it',lgdT:'Colours and symbols',foldAll:'Collapse all',openAll:'Expand all',slideS:'Flight time',rows:'Rows',zone:{front:'ahead of wing',over:'over the wing',behind:'behind wing'},recN:n=>`${n} recommended`,ext:'Exterior',pinS:'Compare',shareS:'Link',imgS:'Image',
+ g1d:'Choose the airline and model at the top.',g2t:'Say what matters, then tap a seat',g2d:'Best view, quiet, legroom: the map highlights matches. Tap any heading to open or close it.',g3t:'Switch to 3D and the window view',g3d:'Use the bottom bar. Drag to rotate, pinch to zoom, and set your route to see the sunny side. Buttons hide themselves; tap to bring them back.',h3:'Drag to rotate, pinch to zoom, tap a seat',hw:'Drag to look around · simulation',hwn:'Not a window seat, view blocked · '});
 const TEST=location.hash==='#test';
 const $=s=>document.querySelector(s),$$=s=>document.querySelectorAll(s);
 const ICON={ok:'<path d="M20 6 9 17l-5-5"/>',warn:'<path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/>',
@@ -492,7 +501,7 @@ function info(){
   <div class="sc">${['view','quiet','fast','leg'].map((k,i)=>`<div><span>${t.modes[i+1]}</span><i class="b${sc[k]}"></i><b>${t.lv[sc[k]]}</b></div>`).join('')}</div><p class="view"><b>${t.viewL}</b>${view}</p><ul class="facts">${n.map(x=>`<li>${x}</li>`).join('')}</ul></details>
   <div class="tools"><div class="nav">${[['d="-1"','prev','m6 15 6-6 6 6'],['d="1"','next','m6 9 6 6 6-6'],['s="l"','pl','M5 5v14M19 12H9M13 8l-4 4 4 4'],['s="r"','pr','M19 5v14M5 12h10M11 8l4 4-4 4']].map(([d,k,g])=>`<button data-${d} aria-label="${t[k]}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${g}"/></svg><span>${t[k]}</span></button>`).join('')}</div>
   <div class="acts">${[['pin','pinS',pinned?t.pinned:t.pin],['share','shareS',t.share],['img','imgS',t.img]].map(([a,k,l])=>`<button data-a="${a}" aria-label="${l}"${a==='pin'?` aria-pressed="${pinned}"`:''}><svg viewBox="0 0 24 24" aria-hidden="true">${ICON[a]}</svg>${t[k]}</button>`).join('')}</div></div>`;
-  $('#peek').innerHTML=`<b>${row}${col}</b><span>${t.wf[f.wing]} · ${t[type]}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg>`;
+  $('#peek').innerHTML=`<b>${row}${col}</b><span>${tab==='win'?$('#sunSum')?.textContent||t.sunT:t.wf[f.wing]+' · '+t[type]}</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 15 6-6 6 6"/></svg>`;
   $('#hint').textContent=tab==='3d'?t.h3:tab==='win'?(f.window?'':t.hwn)+t.hw:'';
   sunMine();
 }
@@ -575,8 +584,8 @@ function sunForm(){
   $('#sun').innerHTML=`<details data-k="sun"${isOpen('sun')?' open':''}><summary><svg viewBox="0 0 24 24" aria-hidden="true">${ICON.sun}</svg><div>${t.sunT}<small id="sunSum"></small></div></summary>
   <div class="sg"><select id="sf" aria-label="${t.from}">${opts}</select><span aria-hidden="true">→</span><select id="st" aria-label="${t.to}">${opts}</select></div>
   <div class="sg2"><input type="date" id="sd" aria-label="${t.date}"><input type="time" id="sti" aria-label="${t.time}"></div>
-  <div id="sunOut" aria-live="polite"></div>
-  <div class="slider"><label for="tl"><span>${t.slide}</span><span id="tlv"></span></label><input type="range" id="tl" min="0" max="100" step="1"></div></details>`;
+  <div id="sunOut" aria-live="polite"></div></details>`;
+  $('#sl').innerHTML=`<label for="tl"><span>${t.slideS}</span><span id="tlv"></span></label><input type="range" id="tl" min="0" max="100" step="1">`;
   $('#sf').value=sunCfg.from;$('#st').value=sunCfg.to;$('#sd').value=sunCfg.date;$('#sti').value=sunCfg.time;
   const upd=()=>{sunCfg={from:$('#sf').value,to:$('#st').value,date:$('#sd').value||sunCfg.date,time:$('#sti').value||sunCfg.time};store('sun',sunCfg);sunCalc()};
   ['sf','st','sd','sti'].forEach(i=>$('#'+i).onchange=upd);
@@ -608,7 +617,7 @@ function sunCalc(){
   h+='<p class="mut" id="mine"></p>';
   o.innerHTML=h;
   if(R.ev.length&&!sunCalc.done){tl=R.ev[0].t/R.dur;sunCalc.done=1}
-  $('#tl').value=Math.round(tl*100);sunMine();sunAt();
+  $('#tl').value=Math.round(tl*100);sunMine();sunAt();if(tab==='win')info();
 }
 function sunMine(){
   const m=$('#mine');if(!m||!R)return;
@@ -1060,11 +1069,11 @@ function render(){
 const folds=()=>[...$$('details[data-k]')].filter(d=>d.checkVisibility?.()??true).filter(d=>!d.parentElement.closest('details'));
 function foldLabel(){const b=$('#fold');if(b)b.textContent=folds().some(d=>d.open)?T[lang].foldAll:T[lang].openAll}
 function setTab(v){
-  tab=v;document.body.dataset.tab=v;
+  tab=v;document.body.dataset.tab=v;$('#mini').hidden=v!=='win';
   $$('[data-tab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.tab===v));
   $('#stage').style.display=v==='plan'?'none':'block';
   for(const s of ['#mapBox','#footBox','#prefBox'])$(s).style.display=v==='plan'?'':'none';
-  $('#sun').style.display=v==='win'?'':'none';
+  $('#sun').style.display=$('#sl').style.display=v==='win'?'':'none';
     $('.cams').style.display=v==='3d'?'flex':'none';
   $('#play').style.display=v==='win'&&!RM?'block':'none';
   info();foldLabel();applySun(curSun.el,curSun.rel);draw();
@@ -1086,14 +1095,18 @@ function setPlane(k){
 
 $('#plane').onchange=e=>setPlane(e.target.value);
 $('#lang').onclick=()=>{lang=lang==='th'?'en':'th';setLang();cabin();select(row,col)};
-$$('[data-tab]').forEach(b=>b.onclick=()=>{setTab(b.dataset.tab);scrollTo({top:0})});
+$$('[data-tab]').forEach(b=>b.onclick=()=>{setTab(b.dataset.tab);wake();scrollTo({top:0})});
 $('#modes').onclick=e=>{const b=e.target.closest('button');if(!b)return;const m=b.dataset.m;
   sel=m==='none'?[]:sel.includes(m)?sel.filter(x=>x!==m):[...sel,m];store('sel',sel);
   $$('[data-m]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.m==='none'?!sel.length:sel.includes(x.dataset.m)));cabin();select(row,col)};
 $('#cabin').onclick=e=>{const b=e.target.closest('.seat[data-r]');if(b){select(+b.dataset.r,b.dataset.c)}};
 // the chosen seat stays readable in the bottom bar while its card is off screen
-$('#peek').onclick=()=>$('#info').scrollIntoView({behavior:RM?'auto':'smooth',block:'center'});
-new IntersectionObserver(([x])=>$('#peek').hidden=x.isIntersecting).observe($('#info'));
+$('#peek').onclick=()=>$(tab==='win'?'#sun':'#info').scrollIntoView({behavior:RM?'auto':'smooth',block:tab==='win'?'start':'center'});
+{const on=new Set(),io=new IntersectionObserver(L=>{L.forEach(x=>on[x.isIntersecting?'add':'delete'](x.target));$('#peek').hidden=on.size>0},{rootMargin:'0px 0px -150px'});io.observe($('#info'));io.observe($('#sun'))}
+// 3D and window view: controls step aside while you drag or after 3.5 s without a touch; any tap or key brings them back
+let idleT=0;const rest=()=>{if(tab!=='plan'&&!$('#stage').querySelector('.ctl :focus-visible'))document.body.classList.add('idle')};
+function wake(){document.body.classList.remove('idle');clearTimeout(idleT);if(tab!=='plan')idleT=setTimeout(rest,3500)}
+for(const e of ['pointerdown','keydown','focusin','wheel'])addEventListener(e,wake,{passive:true});
 $('#fold').onclick=()=>{const L=folds(),o=!L.some(d=>d.open);L.forEach(d=>d.open=o);foldLabel()};
 $('#info').onclick=e=>{
   const b=e.target.closest('button');if(!b)return;const p=P(),Rw=p.byN.get(row);
@@ -1165,7 +1178,7 @@ gl.onpointermove=e=>{
   if(ptrs.has(e.pointerId))ptrs.set(e.pointerId,[e.clientX,e.clientY]);
   // two fingers: spreading apart zooms in, pinching zooms out
   if(ptrs.size===2){const d=span();if(renderer)zoom(pinch/d);pinch=d;return}
-  if(!last)return;const dx=e.clientX-last[0],dy=e.clientY-last[1];last=[e.clientX,e.clientY];moved+=Math.abs(dx)+Math.abs(dy);
+  if(!last)return;const dx=e.clientX-last[0],dy=e.clientY-last[1];last=[e.clientX,e.clientY];moved+=Math.abs(dx)+Math.abs(dy);if(moved>12)rest();
   if(tab==='win'){const s=seatFacts(P(),row,col).side==='right'?-1:1;look.yaw=clamp(look.yaw+s*dx*.005,-1.4,1.4);look.pitch=clamp(look.pitch+dy*.004,-1,.6)}
   else{tween=null;orbit.a+=dx*.008;orbit.b=clamp(orbit.b+dy*.006,.04,1.55);$$('[data-cam]').forEach(x=>x.setAttribute('aria-pressed',false))}
   draw();
